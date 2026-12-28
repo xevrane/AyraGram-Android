@@ -222,6 +222,9 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
     }
 
     public void setDialog(long uid, boolean checked, CharSequence name) {
+        if (com.ayragram.AyraLock.hidden(currentAccount, uid)) {
+            name = com.ayragram.AyraLock.NAME;
+        }
         avatarDrawable.setScaleSize(1f);
         if (uid == Long.MAX_VALUE) {
             nameTextView.setText(repostToCustomName());

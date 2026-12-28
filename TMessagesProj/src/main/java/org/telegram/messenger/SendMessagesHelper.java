@@ -4535,6 +4535,24 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             return;
         }
 
+        if (com.ayragram.AyraConfig.betterLinks.get() && retryMessageObject == null && (entities == null || entities.isEmpty()) && !DialogObject.isEncryptedDialog(peer)) {
+            final String improved = com.ayragram.AyraLinks.improve(message);
+            if (improved != null && !improved.equals(message)) {
+                message = improved;
+                webPage = null; // the preview belongs to the old link
+            }
+        }
+        if (!isWelcomeMessageTemplate && quick_reply_shortcut == null && retryMessageObject == null && scheduleDate == 0 && ephemeralReceiverBotId == 0
+                && !DialogObject.isEncryptedDialog(peer) && peer != getUserConfig().getClientUserId()) {
+            if (com.ayragram.AyraConfig.ghostSilent.get() && com.ayragram.AyraGhost.mask(currentAccount) != 0) {
+                notify = false;
+            }
+            if (com.ayragram.AyraConfig.ghostDelay.get() && com.ayragram.AyraGhost.hides(currentAccount, com.ayragram.AyraGhost.ONLINE)) {
+                scheduleDate = getConnectionsManager().getCurrentTime() + 12;
+                sendAnimationData = null;
+            }
+        }
+
         if (replyQuote != null && replyQuote.message != null && replyToMsg != null) {
             replyToMsg = replyQuote.message;
         }

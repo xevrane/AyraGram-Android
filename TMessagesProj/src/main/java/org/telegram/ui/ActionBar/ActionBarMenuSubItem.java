@@ -95,6 +95,7 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
 
         updateBackground();
         setPadding(dp(18), 0, dp(18), 0);
+        com.ayragram.AyraMotion.soft(this, .03f);
 
         imageView = new RLottieImageView(context);
         imageView.setScaleType(ImageView.ScaleType.CENTER);

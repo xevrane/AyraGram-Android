@@ -192,6 +192,9 @@ public class HintDialogCell extends FrameLayout implements Theme.Colorable {
     }
 
     public void setDialog(long uid, boolean counter, CharSequence name) {
+        if (com.ayragram.AyraLock.hidden(currentAccount, uid)) {
+            name = com.ayragram.AyraLock.NAME;
+        }
         if (dialogId != uid) {
             wasDraw = false;
             invalidate();

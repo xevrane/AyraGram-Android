@@ -475,6 +475,38 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenuItem.Item translateItem;
     private ActionBarMenuItem searchIconItem;
     private ActionBarMenu.LazyItem audioCallIconItem;
+    private ActionBarMenu.LazyItem ayraGhostItem;
+    private com.ayragram.AyraCatchBar ayraCatchBar;
+    private int ayraUnread, ayraReadTill;
+
+    /** Shows the small ghost while reading and typing are hidden here. */
+    public void ayraUpdateGhost() {
+        if (ayraGhostItem != null) {
+            ayraGhostItem.setVisibility(!inPreviewMode && !searchItemVisible && com.ayragram.AyraGhost.hidesIn(currentAccount, dialog_id, com.ayragram.AyraGhost.READ) ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void ayraShowCatchBar() {
+        if (ayraCatchBar != null || ayraUnread < com.ayragram.AyraCatchBar.FROM || !com.ayragram.AyraConfig.catchUp.get() || inPreviewMode || chatMode != MODE_DEFAULT || threadMessageId != 0 || currentEncryptedChat != null || getContext() == null) {
+            return;
+        }
+        createTopPanel();
+        if (topPanelLayout == null) {
+            return;
+        }
+        final Runnable close = () -> {
+            ayraUnread = 0;
+            topPanelLayout.setViewVisible(ayraCatchBar, false, true);
+        };
+        ayraCatchBar = new com.ayragram.AyraCatchBar(getContext(), ayraUnread, themeDelegate, () -> {
+            close.run();
+            presentFragment(new com.ayragram.AyraCatchUpActivity(dialog_id, ayraReadTill));
+        }, close);
+        topPanelLayout.addView(ayraCatchBar, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.BOTTOM));
+        topPanelLayout.setPriority(ayraCatchBar, 13);
+        topPanelLayout.setDebugName(ayraCatchBar, "catch me up");
+        topPanelLayout.setViewVisible(ayraCatchBar, true, true);
+    }
     private boolean searchItemVisible;
     private RadialProgressView progressBar;
     private ActionBarMenuItem.Item addContactItem;
@@ -3040,6 +3072,15 @@ public class ChatActivity extends BaseFragment implements
         }
 
         super.onFragmentCreate();
+        if (com.ayragram.AyraConfig.catchUp.get()) {
+            // the numbers change as soon as the chat is read, so keep the ones from before
+            final TLRPC.Dialog ayraDialog = getMessagesController().dialogs_dict.get(dialog_id);
+            if (ayraDialog != null) {
+                final Integer read = getMessagesController().dialogs_read_inbox_max.get(dialog_id);
+                ayraUnread = ayraDialog.unread_count;
+                ayraReadTill = Math.max(read == null ? 0 : read, ayraDialog.read_inbox_max_id);
+            }
+        }
 
         if (chatMode == MODE_PINNED) {
             ArrayList<MessageObject> messageObjects = new ArrayList<>();
@@ -4082,6 +4123,10 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/help", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == bot_settings) {
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
+                } else if (id == com.ayragram.AyraMenu.HEADER_GHOST) {
+                    com.ayragram.AyraMenu.ghost(ChatActivity.this, dialog_id);
+                } else if (id == com.ayragram.AyraMenu.HEADER_ITEM) {
+                    com.ayragram.AyraMenu.chat(ChatActivity.this, dialog_id);
                 } else if (id == search) {
                     openSearchWithText(isSupportedTags() ? "" : null);
                 } else if (id == translate) {
@@ -4328,10 +4373,14 @@ public class ChatActivity extends BaseFragment implements
                 searchItem.setVisibility(View.VISIBLE);
             }
             searchItemVisible = false;
+            ayraUpdateGhost();
         }
 
         if (chatMode == 0 && (threadMessageId == 0 || isTopic) && !UserObject.isReplyUser(currentUser) && !isReport()) {
             TLRPC.UserFull userFull = null;
+            ayraGhostItem = menu.lazilyAddItem(com.ayragram.AyraMenu.HEADER_GHOST, R.drawable.ayra_ghost, themeDelegate);
+            ayraGhostItem.setContentDescription("Ghost mode");
+            ayraUpdateGhost();
             if (currentUser != null) {
                 audioCallIconItem = menu.lazilyAddItem(call, R.drawable.call, themeDelegate);
                 audioCallIconItem.setContentDescription(LocaleController.getString(R.string.Call));
@@ -4491,6 +4540,9 @@ public class ChatActivity extends BaseFragment implements
 
             if (searchItem != null) {
                 headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));
+            }
+            if (chatMode == MODE_DEFAULT) {
+                headerItem.lazilyAddSubItem(com.ayragram.AyraMenu.HEADER_ITEM, R.drawable.msg_customize, "AyraGram");
             }
             if (ChatObject.isBoostSupported(currentChat) && (getUserConfig().isPremium() || ChatObject.isBoosted(chatInfo) || ChatObject.hasAdminRights(currentChat))) {
                 RLottieDrawable drawable = new RLottieDrawable(R.raw.boosts, dp(24), dp(24));
@@ -7316,6 +7368,7 @@ public class ChatActivity extends BaseFragment implements
         restartTopicButton = null;
         closeReportSpam = null;
         translateButton = null;
+        ayraCatchBar = null;
         addProfilePictureButton = null;
         topicsTabs = null;
         topicsPanel = null;
@@ -8884,6 +8937,7 @@ public class ChatActivity extends BaseFragment implements
 
         flagSecure = new FlagSecureReason(getParentActivity().getWindow(), () ->
             currentEncryptedChat != null ||
+            com.ayragram.AyraLock.locked(currentAccount, dialog_id) ||
             isPeerNoForwards()
         );
 
@@ -9418,6 +9472,7 @@ public class ChatActivity extends BaseFragment implements
         }
         searching = false;
         searchItemVisible = false;
+        ayraUpdateGhost();
         updateBottomOverlay();
         updateSearchUpDownButtonVisibility(true);
     }
@@ -22443,6 +22498,9 @@ public class ChatActivity extends BaseFragment implements
             if (obj.messageOwner.action instanceof TLRPC.TL_messageActionChannelMigrateFrom) {
                 continue;
             }
+            if (com.ayragram.AyraFilters.hides(currentAccount, obj)) {
+                continue;
+            }
 
             final boolean canAnimateMessage = needAnimateToMessage != null && needAnimateToMessage.getId() == messageId && messageId < 0 && chatMode != MODE_SCHEDULED
                 && (chatMode != MODE_QUICK_REPLIES || messages.size() + 1 < getMessagesController().config.quickReplyMessagesLimit.get())
@@ -27088,6 +27146,9 @@ public class ChatActivity extends BaseFragment implements
                         continue;
                     }
                 }
+                if (com.ayragram.AyraFilters.hides(currentAccount, obj)) {
+                    continue;
+                }
                 if (obj.isOut() && messagesDict[0].indexOfKey(obj.getId()) < 0) {
                     rotateMotionBackgroundDrawable();
                 }
@@ -28783,6 +28844,9 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
         super.onTransitionAnimationEnd(isOpen, backward);
+        if (isOpen && !backward) {
+            ayraShowCatchBar();
+        }
         if (isOpen) {
             if (backward) {
                 if (showPinBulletin && pinBulletin != null) {
@@ -31342,6 +31406,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        ayraUpdateGhost();
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -34992,6 +35057,7 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         boolean preserveDim = false;
+        com.ayragram.AyraMenu.onMessage(this, selectedObject, option);
         switch (option) {
             case OPTION_RETRY: {
                 final MessageObject object = selectedObject;
@@ -36558,6 +36624,17 @@ public class ChatActivity extends BaseFragment implements
         return threadMessageObject != null && isComments;
     }
 
+    /** Draws these messages again, for example because they got the "deleted" mark. */
+    public void ayraRedraw(ArrayList<Integer> ids) {
+        for (int id : ids) {
+            final MessageObject message = messagesDict[0].get(id);
+            if (message != null) {
+                message.forceUpdate = true;
+            }
+        }
+        updateVisibleRows();
+    }
+
     public void updateVisibleRows() {
         updateVisibleRows(false);
     }
@@ -36842,6 +36919,7 @@ public class ChatActivity extends BaseFragment implements
                 topicsPanelItem.setVisibility(View.GONE);
             }
             searchItemVisible = true;
+            ayraUpdateGhost();
             updateSearchButtons(0, 0, -1);
             updateBottomOverlay();
         }
@@ -36912,6 +36990,7 @@ public class ChatActivity extends BaseFragment implements
                 topicsPanelItem.setVisibility(View.GONE);
             }
             searchItemVisible = true;
+            ayraUpdateGhost();
             updateSearchButtons(0, 0, -1);
             updateBottomOverlay();
         }
@@ -37006,6 +37085,7 @@ public class ChatActivity extends BaseFragment implements
                 topicsPanelItem.setVisibility(View.GONE);
             }
             searchItemVisible = true;
+            ayraUpdateGhost();
             updateSearchButtons(0, 0, -1);
             updateBottomOverlay();
 
@@ -37065,6 +37145,7 @@ public class ChatActivity extends BaseFragment implements
                 topicsPanelItem.setVisibility(View.GONE);
             }
             searchItemVisible = true;
+            ayraUpdateGhost();
             updateSearchButtons(0, 0, -1);
             updateBottomOverlay();
 
@@ -40368,6 +40449,7 @@ public class ChatActivity extends BaseFragment implements
                 searchItem.setVisibility(View.GONE);
             }
             searchItemVisible = false;
+            ayraUpdateGhost();
             // after the flag: with it still set the sidebar's button stays hidden and the ⋮ comes back in its place
             updateTopicsPanelItem();
             getMediaDataController().clearFoundMessageObjects();
@@ -47882,6 +47964,7 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
         }
+        com.ayragram.AyraMenu.fillMessage(this, message, icons, items, options);
     }
 
     private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {

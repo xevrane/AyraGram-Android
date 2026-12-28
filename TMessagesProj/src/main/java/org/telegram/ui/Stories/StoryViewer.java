@@ -380,6 +380,10 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             doOnAnimationReadyRunnables.clear();
             return;
         }
+        if (com.ayragram.AyraMenu.warnBeforeStory(context, account, peerIds != null && position >= 0 && position < peerIds.size() ? peerIds.get(position) : storyItem == null ? 0 : storyItem.dialogId,
+                () -> open(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed))) {
+            return;
+        }
         setSpeed(1f);
         ATTACH_TO_FRAGMENT = !AndroidUtilities.isTablet() && !fromBottomSheet;
         USE_SURFACE_VIEW = SharedConfig.useSurfaceInStories && ATTACH_TO_FRAGMENT;

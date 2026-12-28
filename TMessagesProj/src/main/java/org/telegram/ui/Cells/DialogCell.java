@@ -756,7 +756,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         Theme.createDialogsResources(context);
         drawMonoforumAvatar = false;
         drawCommunityAvatar = false;
-        avatarImage.setRoundRadius(dp(26));
+        avatarImage.setRoundRadius(com.ayragram.AyraLook.round(dp(26)));
         for (int i = 0; i < thumbImage.length; ++i) {
             thumbImage[i] = new ImageReceiver(this);
             thumbImage[i].ignoreNotifications = true;
@@ -1296,6 +1296,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private static final float BADGE_DRAWABLE_SIZE = 16;
     private static final float BADGE_DRAWABLE_OFFSET = (BADGE_SIZE - BADGE_DRAWABLE_SIZE) / 2f;
 
+    /** The chat has a PIN that was not entered yet, so nothing about it may show here. */
+    private boolean isLockedAway() {
+        return currentDialogFolderId == 0 && currentDialogId != 0 && com.ayragram.AyraLock.hidden(currentAccount, currentDialogId);
+    }
+
     public void buildLayout() {
         if (isTransitionSupport) {
             return;
@@ -1342,7 +1347,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         CharSequence messageNameString = null;
         CharSequence printingString = null;
         CharSequence buttonString = null;
-        if (!isForumCell() && (isDialogCell || isTopic)) {
+        final boolean lockedAway = isLockedAway();
+        if (!lockedAway && !isForumCell() && (isDialogCell || isTopic)) {
             printingString = MessagesController.getInstance(currentAccount).getPrintingString(currentDialogId, getTopicId(), true);
         }
         currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
@@ -2322,6 +2328,16 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
         }
 
+        if (lockedAway) {
+            nameString = com.ayragram.AyraLock.NAME;
+            drawVerified = false;
+            drawBotVerified = false;
+            drawPremium = false;
+            drawForwardIcon = false;
+            drawGiftIcon = false;
+            drawScam = 0;
+        }
+
         int timeWidth;
         if (drawTime) {
             final TextPaint tp = getTimeTextPaint();
@@ -2726,6 +2742,14 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
         }
 
+        if (lockedAway) {
+            messageString = com.ayragram.AyraLock.TEXT;
+            messageNameString = null;
+            buttonString = null;
+            thumbsCount = 0;
+            checkMessage = false;
+            currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
+        }
         if (checkMessage) {
             if (messageString == null) {
                 messageString = "";
@@ -3326,7 +3350,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
             drawMonoforumAvatar = false;
             drawCommunityAvatar = false;
-            avatarImage.setRoundRadius(dp(26));
+            avatarImage.setRoundRadius(com.ayragram.AyraLook.round(dp(26)));
             drawUnmute = false;
         } else {
             int oldUnreadCount = unreadCount;
@@ -3647,6 +3671,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 Theme.dialogs_archiveAvatarDrawable.setCallback(this);
                 avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_ARCHIVED);
                 avatarImage.setImage(null, null, avatarDrawable, null, user, 0);
+            } else if (isLockedAway()) {
+                avatarDrawable.setInfo(0, null, null);
+                avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_ANONYMOUS);
+                avatarImage.setImage(null, null, avatarDrawable, null, null, 0);
             } else {
                 if (useFromUserAsAvatar && message != null) {
                     avatarDrawable.setInfo(currentAccount, message.getFromPeerObject());
@@ -3781,7 +3809,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 avatarRadius = dp(28);
             }
 
-            avatarImage.setRoundRadius(avatarRadius);
+            avatarImage.setRoundRadius(com.ayragram.AyraLook.round(avatarRadius));
         }
         if (!isTopic && (getMeasuredWidth() != 0 || getMeasuredHeight() != 0)) {
             rebuildLayout = true;

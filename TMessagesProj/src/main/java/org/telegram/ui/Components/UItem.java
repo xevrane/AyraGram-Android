@@ -111,6 +111,12 @@ public class UItem extends AdapterWithDiffUtils.Item {
         i.checked = noclip;
         return i;
     }
+    public static UItem asCustom(int id, View view, int heightDp) {
+        final UItem i = asCustom(view, heightDp);
+        i.id = id;
+        return i;
+    }
+
     public static UItem asCustom(View view, int heightDp) {
         UItem i = new UItem(UniversalAdapter.VIEW_TYPE_CUSTOM, false);
         i.view = view;

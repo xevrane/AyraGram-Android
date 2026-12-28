@@ -1470,8 +1470,8 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
         MediaDataController mediaDataController = getMediaDataController();
-        long date1 = DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0));
-        long date2 = DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0));
+        long date1 = com.ayragram.AyraSnooze.date(currentAccount, dialog1.id, DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0)));
+        long date2 = com.ayragram.AyraSnooze.date(currentAccount, dialog2.id, DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0)));
         if (date1 < date2) {
             return 1;
         } else if (date1 > date2) {
@@ -1506,8 +1506,8 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
         MediaDataController mediaDataController = getMediaDataController();
-        long date1 = DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0));
-        long date2 = DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0));
+        long date1 = com.ayragram.AyraSnooze.date(currentAccount, dialog1.id, DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0)));
+        long date2 = com.ayragram.AyraSnooze.date(currentAccount, dialog2.id, DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0)));
         if (date1 < date2) {
             return 1;
         } else if (date1 > date2) {
@@ -8640,6 +8640,14 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
+    /** Tells the server that the user is offline at the next timer tick, also while the app is open. */
+    public void ayraGoOffline() {
+        Utilities.stageQueue.postRunnable(() -> {
+            statusSettingState = 0;
+            offlineSent = false;
+        });
+    }
+
     public void updateTimerProc() {
         long currentTime = System.currentTimeMillis();
 
@@ -8648,7 +8656,7 @@ public class MessagesController extends BaseController implements NotificationCe
         SimBindController.getInstance(currentAccount).onTimerTick();
 
         if (getUserConfig().isClientActivated()) {
-            if (!ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
+            if (!com.ayragram.AyraGhost.hides(currentAccount, com.ayragram.AyraGhost.ONLINE) && !ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
                 if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
                     if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
@@ -9519,7 +9527,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean sendTyping(long dialogId, long threadMsgId, int action, String emojicon, int classGuid) {
-        if (action < 0 || action >= sendingTypings.length || dialogId == 0) {
+        if (action < 0 || action >= sendingTypings.length || dialogId == 0 || com.ayragram.AyraGhost.hidesIn(currentAccount, dialogId, com.ayragram.AyraGhost.TYPING)) {
             return false;
         }
         final long selfId = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
@@ -12575,7 +12583,7 @@ public class MessagesController extends BaseController implements NotificationCe
         getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, dialogId, arrayList);
         if (messageObject.getId() < 0) {
             markMessageAsRead(messageObject.getDialogId(), messageObject.messageOwner.random_id, Integer.MIN_VALUE);
-        } else {
+        } else if (!com.ayragram.AyraGhost.hidesIn(currentAccount, dialogId, com.ayragram.AyraGhost.READ) || messageObject.messageOwner.ttl != 0 || messageObject.isSecretMedia()) {
             if (messageObject.messageOwner.peer_id.channel_id != 0) {
                 TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
                 req.channel = getInputChannel(messageObject.messageOwner.peer_id.channel_id);
@@ -12601,6 +12609,9 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public void markMentionMessageAsRead(int mid, long channelId, long did) {
         getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
+        if (com.ayragram.AyraGhost.hidesIn(currentAccount, did, com.ayragram.AyraGhost.READ)) {
+            return;
+        }
         if (channelId != 0) {
             TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
             req.channel = getInputChannel(channelId);
@@ -12725,6 +12736,12 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void completeReadTask(ReadTask task) {
+        if (com.ayragram.AyraGhost.hidesIn(currentAccount, task.dialogId, com.ayragram.AyraGhost.READ)) {
+            if (task.replyId == 0 && task.monoForumPeerId == 0) {
+                com.ayragram.AyraGhost.noteUntold(currentAccount, task.dialogId, task.maxId, task.maxDate);
+            }
+            return;
+        }
         if (task.replyId != 0 && task.monoForumPeerId == 0) {
             TLRPC.TL_messages_readDiscussion req = new TLRPC.TL_messages_readDiscussion();
             req.msg_id = (int) task.replyId;
@@ -12831,6 +12848,9 @@ public class MessagesController extends BaseController implements NotificationCe
             return;
         }
         getMessagesStorage().resetMentionsCount(dialogId, topicId, 0);
+        if (com.ayragram.AyraGhost.hidesIn(currentAccount, dialogId, com.ayragram.AyraGhost.READ)) {
+            return;
+        }
         TLRPC.TL_messages_readMentions req = new TLRPC.TL_messages_readMentions();
         req.peer = getInputPeer(dialogId);
         if (topicId != 0) {
@@ -17039,6 +17059,10 @@ public class MessagesController extends BaseController implements NotificationCe
                 dialogs_read_outbox_max.put(dialogId, Math.max(value, update.max_id));
             } else if (baseUpdate instanceof TL_update.TL_updateDeleteMessages) {
                 TL_update.TL_updateDeleteMessages update = (TL_update.TL_updateDeleteMessages) baseUpdate;
+                if (com.ayragram.AyraConfig.saveDeleted.get()) {
+                    com.ayragram.AyraHistory.onDeleted(currentAccount, 0, update.messages);
+                    continue;
+                }
                 if (deletedMessages == null) {
                     deletedMessages = new LongSparseArray<>();
                 }
@@ -17573,6 +17597,10 @@ public class MessagesController extends BaseController implements NotificationCe
                     deletedMessages = new LongSparseArray<>();
                 }
                 long dialogId = -update.channel_id;
+                if (com.ayragram.AyraConfig.saveDeleted.get()) {
+                    com.ayragram.AyraHistory.onDeleted(currentAccount, dialogId, update.messages);
+                    continue;
+                }
                 ArrayList<Integer> arrayList = deletedMessages.get(dialogId);
                 if (arrayList == null) {
                     arrayList = new ArrayList<>();
@@ -17699,6 +17727,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
 
                 MessageObject.getDialogId(message);
+                if (com.ayragram.AyraConfig.saveEdits.get()) {
+                    com.ayragram.AyraHistory.onEdited(currentAccount, message);
+                }
 
                 ConcurrentHashMap<Long, Integer> read_max = message.out ? dialogs_read_outbox_max : dialogs_read_inbox_max;
                 Integer value = read_max.get(message.dialog_id);
@@ -19818,6 +19849,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isDialogMuted(long dialogId, long topicId, TLRPC.Chat chat) {
+        if (com.ayragram.AyraSnooze.snoozed(currentAccount, dialogId)) {
+            return true;
+        }
         int mute_type = notificationsPreferences.getInt("notify2_" + NotificationsController.getSharedPrefKey(dialogId, topicId), -1);
         if (mute_type == -1) {
             Boolean forceChannel;
@@ -19904,6 +19938,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {
+        if (com.ayragram.AyraConfig.hideAds.get()) {
+            return null;
+        }
         SponsoredMessagesInfo info = sponsoredMessages.get(dialogId);
         if (info != null && (info.loading || Math.abs(SystemClock.elapsedRealtime() - info.loadTime) <= 5 * 60 * 1000)) {
             return info;
@@ -20676,7 +20713,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 for (int a = 0, N = allDialogs.size(); a < N; a++) {
                     final TLRPC.Dialog d = allDialogs.get(a);
                     final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
-                    if (d instanceof TLRPC.TL_dialog || isCommunity) {
+                    if ((d instanceof TLRPC.TL_dialog || isCommunity) && !com.ayragram.AyraSnooze.snoozed(currentAccount, d.id)) {
                         long dialogId = d.id;
                         if (isCommunity) {
                             TLRPC.Chat community = getChat(-dialogId);
@@ -20909,7 +20946,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void addDialogToItsFolder(int index, TLRPC.Dialog dialog) {
-        if (isNewsOnlyDialog(dialog.id)) return;
+        if (isNewsOnlyDialog(dialog.id) || com.ayragram.AyraSnooze.snoozed(currentAccount, dialog.id)) return;
         int folderId;
         if (dialog instanceof TLRPC.TL_dialogFolder) {
             folderId = 0;

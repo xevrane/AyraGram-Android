@@ -273,6 +273,7 @@ public class ActionBarMenuItem extends FrameLayout {
             iconView.setScaleType(ImageView.ScaleType.CENTER);
             iconView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             addView(iconView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+            com.ayragram.AyraMotion.soft(iconView);
             if (iconColor != 0) {
                 iconView.setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
             }

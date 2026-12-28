@@ -194,6 +194,7 @@ public class ApplicationLoader extends Application {
             return;
         }
         applicationInited = true;
+        com.ayragram.AyraHistory.load();
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
 
         try {

@@ -538,6 +538,9 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             nameString = AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(user)));
         }
         nameString = AndroidUtilities.replaceNewLines(nameString);
+        if (com.ayragram.AyraLock.hidden(currentAccount, dialog_id)) {
+            nameString = com.ayragram.AyraLock.NAME;
+        }
         if (TextUtils.isEmpty(nameString)) {
             if (user != null && !TextUtils.isEmpty(user.phone)) {
                 nameString = PhoneFormat.getInstance().format("+" + user.phone);

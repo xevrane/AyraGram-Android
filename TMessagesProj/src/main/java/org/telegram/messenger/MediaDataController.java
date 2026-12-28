@@ -5009,6 +5009,9 @@ public class MediaDataController extends BaseController {
         ArrayList<TLRPC.TL_topPeer> hintsFinal = new ArrayList<>();
         if (SharedConfig.passcodeHash.length() <= 0) {
             for (int a = 0; a < hints.size(); a++) {
+                if (com.ayragram.AyraLock.locked(currentAccount, MessageObject.getPeerId(hints.get(a).peer))) {
+                    continue; // Android would show the name in its share menu
+                }
                 hintsFinal.add(hints.get(a));
                 if (hintsFinal.size() == maxShortcuts - 2) {
                     break;

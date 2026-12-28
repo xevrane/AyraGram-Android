@@ -421,6 +421,19 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        final boolean translateElsewhere = object instanceof TLRPC.TL_messages_translateText && com.ayragram.AyraConfig.googleTranslate.get() && ((TLRPC.TL_messages_translateText) object).peer != null;
+        if (translateElsewhere || com.ayragram.AyraGhost.blocks(currentAccount, object)) {
+            final TLRPC.TL_error blocked = new TLRPC.TL_error();
+            blocked.code = 400;
+            // the first text is what the server sends to make the app translate with Google
+            blocked.text = translateElsewhere ? "TRANSLATIONS_DISABLED_ALT" : "AYRA_GHOST";
+            if (onComplete != null) {
+                onComplete.run(null, blocked);
+            } else if (onCompleteTimestamp != null) {
+                onCompleteTimestamp.run(null, blocked, 0);
+            }
+            return;
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
@@ -493,6 +506,9 @@ public class ConnectionsManager extends BaseController {
                         } else if (finalResponse instanceof TLRPC.Updates) {
                             KeepAliveJob.finishJob();
                             AccountInstance.getInstance(currentAccount).getMessagesController().processUpdates((TLRPC.Updates) finalResponse, false);
+                        }
+                        if (finalError == null) {
+                            com.ayragram.AyraGhost.afterSent(currentAccount, object);
                         }
                         if (finalResponse != null) {
                             finalResponse.freeResources();

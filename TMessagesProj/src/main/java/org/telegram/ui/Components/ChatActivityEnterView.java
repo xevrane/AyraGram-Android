@@ -4398,12 +4398,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (!hasRecordVideo || calledRecordRunnable) {
                             startedDraggingX = -1;
                             if (hasRecordVideo && isInVideoMode()) {
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id) || ayraAsksRecording()) {
                                     if (slideText != null) {
                                         slideText.setEnabled(false);
                                     }
                                     delegate.toggleVideoRecordingPause();
-                                    AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
+                                    ayraConfirmRecording(payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
                                     return true;
@@ -4414,7 +4414,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 if (recordingAudioVideo && isInScheduleMode()) {
                                     AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> MediaController.getInstance().stopRecording(1, notify, scheduleDate, false, 0), () -> MediaController.getInstance().stopRecording(0, false, 0, false, 0), resourcesProvider);
                                 }
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id) || ayraAsksRecording()) {
                                     if (isInVideoMode()) {
                                         if (slideText != null) {
                                             slideText.setEnabled(false);
@@ -4430,7 +4430,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                             slideText.setEnabled(false);
                                         }
                                     }
-                                    AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
+                                    ayraConfirmRecording(payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
                                     return true;
@@ -4545,12 +4545,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                         } else if (!hasRecordVideo || calledRecordRunnable) {
                             startedDraggingX = -1;
                             if (hasRecordVideo && isInVideoMode()) {
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id) || ayraAsksRecording()) {
                                     if (slideText != null) {
                                         slideText.setEnabled(false);
                                     }
                                     delegate.toggleVideoRecordingPause();
-                                    AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
+                                    ayraConfirmRecording(payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
                                     return true;
@@ -4564,7 +4564,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             } else if (!sendVoiceEnabled) {
                                 delegate.needShowMediaBanHint();
                             } else {
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id) || ayraAsksRecording()) {
                                     if (sendButtonVisible) {
                                         calledRecordRunnable = true;
                                     }
@@ -4573,7 +4573,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     if (slideText != null) {
                                         slideText.setEnabled(false);
                                     }
-                                    AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
+                                    ayraConfirmRecording(payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
                                     return true;
@@ -11766,7 +11766,25 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
+    private boolean ayraWarned;
+
+    private boolean ayraAsksRecording() {
+        return !isInScheduleMode() && (isInVideoMode() ? com.ayragram.AyraConfig.askRound : com.ayragram.AyraConfig.askVoice).get();
+    }
+
+    private void ayraConfirmRecording(Utilities.Callback<Long> send) {
+        com.ayragram.AyraMenu.confirmSend(ayraAsksRecording(), isInVideoMode() ? "this round video" : "this voice message", () ->
+            AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, send));
+    }
+
     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
+        if (allowConfirm && !ayraWarned && com.ayragram.AyraMenu.warnBeforeSend(getContext(), currentAccount, dialog_id, scheduleDate != 0 || isInScheduleMode(), () -> {
+            ayraWarned = true;
+            sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, true);
+            ayraWarned = false;
+        })) {
+            return true;
+        }
         final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();
 
         final Runnable send = () -> {
@@ -17009,6 +17027,14 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
 
             public void onGifSelected(View view, Object gif, String query, Object parent, boolean notify, int scheduleDate, int scheduleRepeatPeriod, MediaController.PhotoEntry entry, boolean invertMedia) {
+                if (com.ayragram.AyraConfig.askGif.get() && scheduleDate == 0 && !isInScheduleMode() && !ayraWarned) {
+                    com.ayragram.AyraMenu.confirmSend(true, "this GIF", () -> {
+                        ayraWarned = true;
+                        onGifSelected(view, gif, query, parent, notify, scheduleDate, scheduleRepeatPeriod, entry, invertMedia);
+                        ayraWarned = false;
+                    });
+                    return;
+                }
                 if (replyingQuote != null && parentFragment != null && replyingQuote.outdated) {
                     parentFragment.showQuoteMessageUpdate();
                     return;
@@ -17357,6 +17383,14 @@ public class ChatActivityEnterView extends FrameLayout implements
     @Override
     public void onStickerSelected(TLRPC.Document sticker, String query, Object parent, MessageObject.SendAnimationData sendAnimationData, boolean clearsInputField, boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
         if (isLiveComment) return;
+        if (com.ayragram.AyraConfig.askSticker.get() && scheduleDate == 0 && !isInScheduleMode() && !ayraWarned) {
+            com.ayragram.AyraMenu.confirmSend(true, "this sticker", () -> {
+                ayraWarned = true;
+                onStickerSelected(sticker, query, parent, null, clearsInputField, notify, scheduleDate, scheduleRepeatPeriod);
+                ayraWarned = false;
+            });
+            return;
+        }
         if (replyingQuote != null && parentFragment != null && replyingQuote.outdated) {
             parentFragment.showQuoteMessageUpdate();
             return;

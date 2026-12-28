@@ -854,6 +854,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         //    refreshRateController = new RefreshRateController(this);
         //}
         checkFrameMetrics();
+        AndroidUtilities.setPreferredMaxRefreshRate(getWindow());
     }
 
     public void checkFrameMetrics() {
@@ -6922,6 +6923,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     protected void onPause() {
         super.onPause();
         isResumed = false;
+        com.ayragram.AyraLock.appPaused();
         WidgetMedia.onAppPaused(true);
         PipCoordinator.getInstance().onActivityPause(this);
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.stopAllHeavyOperations, 4096);
@@ -7124,6 +7126,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onDestroy() {
         GramWalletStorageAuth.onActivityDestroyed(this);
+        com.ayragram.AyraSettingsActivity.activityDestroyed();
         PipCoordinator.getInstance().onActivityDestroy(this);
         isActive = false;
         activeInstanceCount--;
@@ -7238,6 +7241,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onResume() {
         super.onResume();
+        com.ayragram.AyraLock.appResumed(this);
+        com.ayragram.AyraSnooze.check();
+        com.ayragram.AyraSettingsActivity.applyStreamer(this);
         WidgetMedia.onAppPaused(false);
         isResumed = true;
         PipCoordinator.getInstance().onActivityResume(this);

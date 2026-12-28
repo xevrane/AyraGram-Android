@@ -8483,7 +8483,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         long dialogId = cell.getDialogId();
         Bundle args = new Bundle();
         int message_id = cell.getMessageId();
-        if (DialogObject.isEncryptedDialog(dialogId)) {
+        if (DialogObject.isEncryptedDialog(dialogId) || com.ayragram.AyraLock.hidden(currentAccount, dialogId)) {
             return false;
         } else {
             if (DialogObject.isUserDialog(dialogId)) {
@@ -8807,6 +8807,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         if (!isCommunityCell) {
+            com.ayragram.AyraMenu.fillPreview(previewMenu[0], this, dialogId, this::finishPreviewFragment);
             ActionBarMenuSubItem deleteItem = new ActionBarMenuSubItem(getParentActivity(), false, true);
             deleteItem.setIconColor(getThemedColor(Theme.key_text_RedRegular));
             deleteItem.setTextColor(getThemedColor(Theme.key_text_RedBold));
@@ -13635,6 +13636,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             });
         });
         io.addGap();
+        com.ayragram.AyraMenu.fillList(io, this);
         io.add(R.drawable.msg_contacts, getString(R.string.Contacts), () -> {
             presentFragment(new ContactsActivity(null));
         });

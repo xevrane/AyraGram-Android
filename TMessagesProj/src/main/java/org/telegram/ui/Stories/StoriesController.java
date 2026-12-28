@@ -248,7 +248,7 @@ public class StoriesController {
     }
 
     public boolean hasStories(long dialogId) {
-        if (dialogId == 0) {
+        if (dialogId == 0 || com.ayragram.AyraConfig.hideStories.get()) {
             return false;
         }
         if (hasUploadingStories(dialogId)) {
@@ -281,7 +281,7 @@ public class StoriesController {
     }
 
     public boolean hasStories() {
-        return (dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories();
+        return !com.ayragram.AyraConfig.hideStories.get() && ((dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories());
     }
 
     public void loadStories() {
@@ -1455,7 +1455,7 @@ public class StoriesController {
     }
 
     public int getUnreadState(long dialogId, int storyId) {
-        if (dialogId == 0) {
+        if (dialogId == 0 || com.ayragram.AyraConfig.hideStories.get()) {
             return STATE_READ;
         }
         TL_stories.PeerStories peerStories = allStoriesMap.get(dialogId);
@@ -1794,7 +1794,7 @@ public class StoriesController {
     }
 
     public boolean hasHiddenStories() {
-        return !hiddenListStories.isEmpty();
+        return !com.ayragram.AyraConfig.hideStories.get() && !hiddenListStories.isEmpty();
     }
 
     public void checkExpiredStories() {

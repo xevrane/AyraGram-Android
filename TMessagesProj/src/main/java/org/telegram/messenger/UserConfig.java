@@ -460,6 +460,7 @@ public class UserConfig extends BaseController {
     }
 
     public void clearConfig() {
+        com.ayragram.AyraConfig.loggedOut(clientUserId);
         getPreferences().edit().clear().apply();
 
         sharingMyLocationUntil = 0;
