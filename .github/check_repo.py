@@ -42,6 +42,12 @@ def check_secrets(files):
                 error(name, "API hash")
 
 
+def check_strays(files):
+    for name in files:
+        if "/" not in name and name.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".pdf", ".zip", ".apk", ".txt", ".log")):
+            error(name, "does not belong in the main folder")
+
+
 def read(name):
     return (ROOT / name).read_text(encoding="utf-8", errors="replace")
 
@@ -105,7 +111,7 @@ def check_code(files):
 
 def main():
     files = tracked()
-    for check in (check_secrets, check_pages, check_formats, check_code):
+    for check in (check_secrets, check_strays, check_pages, check_formats, check_code):
         check(files)
     if errors:
         print("\n".join(errors))
