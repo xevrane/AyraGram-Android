@@ -15,16 +15,38 @@ This is an early version, based on Telegram for Android 13.4.6. There is no down
 
 | | |
 | --- | --- |
-| Done | Name, logo, purple light and dark themes, start pages and six cat app icons |
-| Tested | Start pages, login page, settings and app icons, on a virtual phone |
+| Done | Purple light and dark themes, start pages, six cat app icons and the features below |
+| Tested | The features below with made-up chats, on a virtual phone without internet |
 | Not tested yet | Login, real chats, media and calls, on a real phone |
-| Not included yet | Extra features of the Windows app, such as Ghost mode and Chat Lock |
 
 Notifications may arrive late or not at all while the app is closed. They need a Firebase
 project, see [step 4](#build-from-source).
 
 AyraGram installs next to the official Telegram app and does not replace it. It needs
 Android 6 or newer.
+
+## Features
+
+Open **Settings > AyraGram Preferences**, or **AyraGram** in the menu of a chat.
+
+- **Ghost mode** hides that you read, type, watch stories or are online. Use it everywhere, in one
+  chat, for a while or at set hours. **Read but not told** lists what you read secretly.
+- **Chat Lock** puts a PIN on single chats. It hides them in the app, it is not encryption.
+- **Snooze** takes a chat out of the list and brings it back by itself.
+- **Quick jump** finds chats, settings and actions in one box.
+- **Catch me up** shows replies, polls, liked messages, media and links of a busy chat, without
+  marking anything as read.
+- **Waiting for you** lists people who wrote last and got no answer.
+- **Message history** keeps messages that others delete or edit. It is off by default, and the
+  copies on your phone are not encrypted.
+- **Filters** hide messages by word or regular expression, and **shadow ban** hides one person.
+- **Message Shot** makes a picture of a message or of the screen.
+- **Smaller things**: quiet hours, ask before sending stickers, GIFs or voice messages, hide ads,
+  stories or reactions, seconds in times, message details, IDs and account age, better link
+  previews, Google translation, photo corners, animation speed, and a backup of your settings.
+
+Everything is kept on your phone only. Google translation is off by default and sends the text
+to Google when you turn it on.
 
 ## Build from source
 
