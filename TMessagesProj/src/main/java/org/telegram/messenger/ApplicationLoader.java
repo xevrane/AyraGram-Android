@@ -410,6 +410,15 @@ public class ApplicationLoader extends Application {
     }
 
     @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        // the bigger picture memory is only for the time the app is in use
+        if (level >= TRIM_MEMORY_BACKGROUND && !org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
+            ImageLoader.trimMemory();
+        }
+    }
+
+    @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         // The widget engine's isolated process skips the client's start in onCreate, and so does every callback after it.

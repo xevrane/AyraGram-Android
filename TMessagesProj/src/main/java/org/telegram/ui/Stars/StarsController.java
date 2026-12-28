@@ -3799,7 +3799,7 @@ public class StarsController {
                     req.peer = MessagesController.getInstance(currentAccount).getInputPeer(dialogId);
                 }
                 req.offset = first ? "" : lastOffset;
-                req.limit = first ? Math.max(MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get(), 15) : 30;
+                req.limit = first ? Math.max(MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get(), 30) : 30;
                 if (isCollection) {
                     req.flags |= 64;
                     req.collection_id = collectionId;

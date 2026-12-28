@@ -127,7 +127,7 @@ public class ImageLoader {
     private SparseArray<String> waitingForQualityThumbByTag = new SparseArray<>();
     private LinkedList<HttpImageTask> httpTasks = new LinkedList<>();
     private LinkedList<ArtworkLoadTask> artworkTasks = new LinkedList<>();
-    private DispatchQueuePriority cacheOutQueue = new DispatchQueuePriority("cacheOutQueue");
+    private DispatchQueuePriority cacheOutQueue = new DispatchQueuePriority("cacheOutQueue", com.ayragram.AyraSpeed.decodeThreads());
     private DispatchQueue2 cacheThumbOutQueue = new DispatchQueue2("cacheThumbOutQueue");
     private DispatchQueue2 thumbGeneratingQueue = new DispatchQueue2("thumbGeneratingQueue");
     private DispatchQueue2 imageLoadQueue = new DispatchQueue2("imageLoadQueue");
@@ -137,8 +137,6 @@ public class ImageLoader {
     private HashMap<String, Integer> forceLoadingImages = new HashMap<>();
     private static ThreadLocal<byte[]> bytesLocal = new ThreadLocal<>();
     private static ThreadLocal<byte[]> bytesThumbLocal = new ThreadLocal<>();
-    private static byte[] header = new byte[12];
-    private static byte[] headerThumb = new byte[12];
     private int currentHttpTasksCount = 0;
     private int currentArtworkTasksCount = 0;
     private boolean canForce8888;
@@ -1035,12 +1033,7 @@ public class ImageLoader {
                     boolean compressed = false;
                     try {
                         randomAccessFile = new RandomAccessFile(cacheImage.finalFilePath, "r");
-                        byte[] bytes;
-                        if (cacheImage.type == ImageReceiver.TYPE_THUMB) {
-                            bytes = headerThumb;
-                        } else {
-                            bytes = header;
-                        }
+                        final byte[] bytes = new byte[2]; // several of these tasks run at the same time
                         randomAccessFile.readFully(bytes, 0, 2);
                         if (bytes[0] == 0x1f && bytes[1] == (byte) 0x8b) {
                             compressed = true;
@@ -2121,11 +2114,11 @@ public class ImageLoader {
         int memoryClass = ((ActivityManager) ApplicationLoader.applicationContext.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryClass();
         int maxSize;
         if (canForce8888 = memoryClass >= 192) {
-            maxSize = 30;
+            maxSize = com.ayragram.AyraSpeed.pictureMemory(30);
         } else {
             maxSize = 15;
         }
-        int cacheSize = DEBUG_MODE ? 1 : Math.min(maxSize, memoryClass / 7) * 1024 * 1024;
+        int cacheSize = DEBUG_MODE ? 1 : (maxSize > 30 ? maxSize : Math.min(maxSize, memoryClass / 7)) * 1024 * 1024;
 
         int commonCacheSize =  DEBUG_MODE ? 1 : (int) (cacheSize * 0.8f);
         int smallImagesCacheSize =   DEBUG_MODE ? 1 : (int) (cacheSize * 0.2f);
@@ -2826,6 +2819,12 @@ public class ImageLoader {
         } else {
             return getFromMemCache(key) != null;
         }
+    }
+
+    /** Frees the pictures that no view shows. UI thread. */
+    public static void trimMemory() {
+        final ImageLoader loader = Instance;
+        if (loader != null) loader.clearMemory();
     }
 
     public void clearMemory() {
