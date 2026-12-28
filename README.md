@@ -11,7 +11,7 @@ There is also [AyraGram for Windows](https://github.com/xevrane/AyraGram).
 
 ## Status
 
-This is an early version, based on Telegram for Android 13.4.6. There is no download here yet.
+This is an early version, based on Telegram for Android 13.4.6. APKs are on the releases page, and the app looks there for updates.
 
 | | |
 | --- | --- |

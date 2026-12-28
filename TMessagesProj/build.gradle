@@ -160,6 +160,8 @@ android {
 
         // Your own keys from https://my.telegram.org, kept in local.properties
         buildConfigField "int", "AYRA_API_ID", (getProps("AYRA_API_ID") ?: "0")
+        // Where updates come from. -PAYRA_UPDATE_URL=... is for testing
+        buildConfigField "String", "AYRA_UPDATE_URL", "\"" + (project.findProperty("AYRA_UPDATE_URL") ?: "https://api.github.com/repos/xevrane/AyraGram-Android/releases/latest") + "\""
         buildConfigField "String", "AYRA_API_HASH", "\"" + (getProps("AYRA_API_HASH") ?: "") + "\""
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']

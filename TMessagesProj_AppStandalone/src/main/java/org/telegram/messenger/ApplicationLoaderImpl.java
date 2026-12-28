@@ -13,6 +13,8 @@ import android.view.ViewGroup;
 
 import androidx.core.content.FileProvider;
 
+import com.ayragram.AyraUpdater;
+
 import org.json.JSONObject;
 import org.telegram.messenger.web.BuildConfig;
 import org.telegram.messenger.web.R;
@@ -99,7 +101,42 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
     }
 
     @Override
-    public boolean showUpdateAppPopup(Context context, TLRPC.TL_help_appUpdate update, int account) {
+    public boolean isCustomUpdate() {
+        return true;
+    }
+
+    @Override
+    public BetaUpdate getUpdate() {
+        return AyraUpdater.get();
+    }
+
+    @Override
+    public void downloadUpdate() {
+        AyraUpdater.download();
+    }
+
+    @Override
+    public void cancelDownloadingUpdate() {
+        AyraUpdater.cancel();
+    }
+
+    @Override
+    public boolean isDownloadingUpdate() {
+        return AyraUpdater.isDownloading();
+    }
+
+    @Override
+    public float getDownloadingUpdateProgress() {
+        return AyraUpdater.progress();
+    }
+
+    @Override
+    public File getDownloadedUpdateFile() {
+        return AyraUpdater.file();
+    }
+
+    @Override
+    public boolean showCustomUpdateAppPopup(Context context, BetaUpdate update, int account) {
         try {
             (new UpdateAppAlertDialog(context, update, account)).show();
         } catch (Exception e) {

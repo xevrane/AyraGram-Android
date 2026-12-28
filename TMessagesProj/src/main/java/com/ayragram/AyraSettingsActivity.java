@@ -2,12 +2,14 @@ package com.ayragram;
 
 import android.app.Activity;
 import android.app.TimePickerDialog;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
 
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.BetaUpdate;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
@@ -61,6 +63,16 @@ public final class AyraSettingsActivity extends UniversalFragment {
     public void onResume() {
         super.onResume();
         update();
+    }
+
+    @Override
+    public View createView(Context context) {
+        final View view = super.createView(context);
+        if (page == MAIN) {
+            NotificationCenter.getGlobalInstance().listen(view, NotificationCenter.appUpdateLoading, args -> update());
+            NotificationCenter.getGlobalInstance().listen(view, NotificationCenter.appUpdateAvailable, args -> update());
+        }
+        return view;
     }
 
     void update() {
@@ -159,8 +171,16 @@ public final class AyraSettingsActivity extends UniversalFragment {
         button(R.drawable.msg_copy, "Copy my settings", null, this::copyBackup);
         button(R.drawable.msg_download, "Load settings", null, () -> AyraMenu.input(this, "Load settings", "Paste the text you copied before:", "", this::loadBackup));
         note("The text has your AyraGram settings, filters and the IDs of chats with their own ghost rule. It has no messages, accounts or PIN.");
+        header("Updates");
+        final BetaUpdate update = AyraUpdater.get();
+        button(R.drawable.msg_retry, AyraUpdater.isDownloading() ? "Stop the download" : "Check for updates", update == null ? null : AyraUpdater.isDownloading() ? (int) (AyraUpdater.progress() * 100) + "%" : AyraUpdater.file() != null ? "Ready to install" : "Version " + update.version + " (" + update.versionCode + ")", () -> {
+            if (AyraUpdater.isDownloading()) AyraUpdater.cancel();
+            else AyraUpdater.check(getParentActivity(), true, null);
+        });
+        check("Check by itself", "A few times a day, while you use the app", AyraConfig.autoUpdate);
+        note("Updates come from the AyraGram page on GitHub. GitHub sees your IP address, but not your Telegram account. Nothing is installed without your OK.");
         header("About");
-        button(R.drawable.msg_link2, "Source code", null, () -> Browser.openUrl(getParentActivity(), "https://github.com/xevrane"));
+        button(R.drawable.msg_link2, "Source code", null, () -> Browser.openUrl(getParentActivity(), "https://github.com/xevrane/AyraGram-Android"));
         note("AyraGram for Android, based on Telegram " + BuildVars.BUILD_VERSION_STRING + ".\nAn independent app that is not made or supported by Telegram.");
     }
 

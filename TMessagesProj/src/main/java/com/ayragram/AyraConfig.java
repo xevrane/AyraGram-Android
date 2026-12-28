@@ -59,6 +59,9 @@ public final class AyraConfig {
     public static final Num motion = num("motion", 2); // from slow to fast, 2 is normal
     public static final Flag softPress = flag("softPress", true);
 
+    // Updates
+    public static final Flag autoUpdate = flag("autoUpdate", true);
+
     // Quiet and private
     public static final Flag quietHours = flag("quietHours", false);
     public static final Num quietFrom = num("quietFrom", 22 * 60);
