@@ -23,6 +23,19 @@ dependencies {
     implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
 }
 
+def ayraSigning() {
+    def local = new Properties()
+    def file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.withInputStream { local.load(it) }
+    }
+    def own = new Properties()
+    if (local.AYRA_SIGNING) {
+        new File(local.AYRA_SIGNING as String).withInputStream { own.load(it) }
+    }
+    return own
+}
+
 android {
     compileSdk 36
     buildToolsVersion '36.0.0'
@@ -55,10 +68,13 @@ android {
         }
 
         release {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
+            // Your own key: AYRA_SIGNING in local.properties names a file with the four values below.
+            // Without it the public test key is used, which is not safe to share.
+            def own = ayraSigning()
+            storeFile file(own.storeFile ?: "../TMessagesProj/config/release.keystore")
+            storePassword own.storePassword ?: RELEASE_STORE_PASSWORD
+            keyAlias own.keyAlias ?: RELEASE_KEY_ALIAS
+            keyPassword own.keyPassword ?: RELEASE_KEY_PASSWORD
         }
     }
 
@@ -103,7 +119,8 @@ android {
     productFlavors {
         afat {
             ndk {
-                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+                // -PAYRA_ABI=arm64-v8a makes a smaller APK for that processor only
+                abiFilters(*(project.findProperty("AYRA_ABI") ?: "armeabi-v7a,arm64-v8a,x86,x86_64").split(","))
             }
             sourceSets.standalone {
                 manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
