@@ -4,8 +4,9 @@
   <p>
     <a href="https://github.com/xevrane/AyraGram-Android/releases/latest"><img src="https://img.shields.io/github/v/release/xevrane/AyraGram-Android?label=release&color=8b6cf0" alt="Newest release"></a>
     <a href="https://github.com/xevrane/AyraGram-Android/releases"><img src="https://img.shields.io/github/downloads/xevrane/AyraGram-Android/total?color=8b6cf0" alt="Downloads"></a>
-    <a href="https://github.com/xevrane/AyraGram-Android/stargazers"><img src="https://img.shields.io/github/stars/xevrane/AyraGram-Android?style=flat&color=8b6cf0" alt="Stars"></a>
+    <a href="#star-history"><img src="https://img.shields.io/github/stars/xevrane/AyraGram-Android?style=flat&color=8b6cf0" alt="Stars"></a>
     <a href="https://github.com/xevrane/AyraGram-Android/actions/workflows/checks.yml"><img src="https://github.com/xevrane/AyraGram-Android/actions/workflows/checks.yml/badge.svg?branch=main" alt="Checks"></a>
+    <a href="https://github.com/xevrane/AyraGram-Android/actions/workflows/compile.yml"><img src="https://github.com/xevrane/AyraGram-Android/actions/workflows/compile.yml/badge.svg?branch=main" alt="Compile"></a>
     <br>
     <img src="https://img.shields.io/badge/Android-6.0%2B-8b6cf0?logo=android&logoColor=white" alt="Android 6.0 or newer">
     <img src="https://img.shields.io/badge/based%20on-Telegram%2013.4.6-8b6cf0?logo=telegram&logoColor=white" alt="Based on Telegram 13.4.6">
@@ -41,6 +42,7 @@ Looking for the computer version? Get [AyraGram for Windows](https://github.com/
 - [Build from source](#build-from-source)
 - [Project structure](#project-structure)
 - [Questions](#questions)
+- [Guides](#guides)
 - [Contributing](#contributing)
 - [Star history](#star-history)
 - [Disclaimer](#disclaimer)
@@ -96,7 +98,8 @@ The people and messages in all pictures are made up.
 ## Features
 
 Every feature has a switch in **Settings > AyraGram Preferences**. The tools for one chat are
-under **AyraGram** in the menu of that chat.
+under **AyraGram** in the menu of that chat. The [feature guide](docs/features.md) shows where
+everything is.
 
 ### Ghost mode
 
@@ -178,8 +181,11 @@ while the phone charges.
 | Damaged update file: it is deleted and not installed | Passed |
 | Everyday use on a real phone, with notifications | Passed |
 
-The first three ran on a virtual phone with made-up chats. **Checks** at the top of this page
-looks for secret keys, broken links and damaged files after every change.
+The first three ran on a virtual phone with made-up chats. They run before a release and are not
+part of this repository. After every change, GitHub also runs two checks:
+
+- **Checks** looks for secret keys, broken links and damaged files
+- **Compile** makes sure that all Java code compiles
 
 ## Privacy and security
 
@@ -200,74 +206,18 @@ problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Build from source
 
-You only need this if you want to change the code. Otherwise, use the
-[ready-made download](#download).
-
-### What you need
-
-| | |
-| --- | --- |
-| Tools | JDK 21, Android SDK 36, Android NDK 27.2.12479018 and Git |
-| Telegram keys | Your own free API ID and hash from [my.telegram.org](https://core.telegram.org/api/obtaining_api_id) |
-| Notifications | Optional: your own free [Firebase](https://console.firebase.google.com/) project |
-
-On Windows, run the commands in Git Bash and keep the folder path short.
-
-### Steps
-
-1. Get the code with its libraries.
-
-   ```bash
-   git clone --recursive --shallow-submodules https://github.com/xevrane/AyraGram-Android.git
-   cd AyraGram-Android
-   ```
-
-2. Make a file named `local.properties` in the main folder. Git ignores it, so your keys stay
-   private.
-
-   ```properties
-   sdk.dir=/path/to/Android/Sdk
-   AYRA_API_ID=12345
-   AYRA_API_HASH=your_api_hash
-   ```
-
-3. Build a test version. The first build takes a while.
-
-   ```bash
-   bash gradlew :TMessagesProj_AppStandalone:assembleAfatDebug
-   ```
-
-<details>
-<summary><b>Notifications</b></summary>
-
-Without your own Firebase project, messages may arrive late or not at all while the app is closed.
-
-1. Add an Android app with the ID `com.ayragram.app` to your Firebase project.
-2. Save its `google-services.json` as
-   `TMessagesProj_AppStandalone/src/debug/google-services.json`. For a version to share, use
-   `src/standalone` instead. Git ignores both.
-3. Upload a service account key of the project at [my.telegram.org](https://my.telegram.org/apps),
-   under **FCM credentials**. Never publish that key.
-
-</details>
-
-<details>
-<summary><b>A version to share</b></summary>
-
-Use your own signing key. `ayraSigning()` in
-[build.gradle](TMessagesProj_AppStandalone/build.gradle) shows how `AYRA_SIGNING` in
-`local.properties` points to it. Never publish that key or its passwords.
+You need JDK 21, the Android SDK and NDK, and your own free
+[Telegram API keys](https://core.telegram.org/api/obtaining_api_id).
 
 ```bash
-bash gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone -PAYRA_ABI=arm64-v8a
+git clone --recursive --shallow-submodules https://github.com/xevrane/AyraGram-Android.git
+cd AyraGram-Android
+# Put your keys into local.properties, as the guide shows
+bash gradlew :TMessagesProj_AppStandalone:assembleAfatDebug
 ```
 
-The app looks for updates in the releases of this repository. Set your own address with
-`-PAYRA_UPDATE_URL=...`. The file of a release must be named like
-`AyraGram-13.4.6-7422-arm64.apk`, with the version and `APP_VERSION_CODE` from
-[gradle.properties](gradle.properties).
-
-</details>
+The [build guide](docs/building.md) explains every step, notifications, signing and common
+problems.
 
 ## Project structure
 
@@ -280,20 +230,11 @@ AyraGram-Android
 │   ├── src/main/res              pictures, texts and icons
 │   └── jni                       network, calls and media in C and C++
 ├── TMessagesProj_AppStandalone   the app that is built from it
-├── docs                          pictures for this page
-└── .github                       checks and forms
+├── docs                          guides and pictures
+└── .github                       checks, forms and rules
 ```
 
-| Class in `com/ayragram` | What it does |
-| --- | --- |
-| `AyraConfig` | All switches and values |
-| `AyraGhost` | Ghost mode |
-| `AyraLock`, `AyraPin` | Chat Lock |
-| `AyraSnooze` | Snooze |
-| `AyraHistory`, `AyraFilters` | Kept messages and filters |
-| `AyraJumpActivity`, `AyraCatchUpActivity` | Quick jump and Catch me up |
-| `AyraUpdater` | Updates from GitHub |
-| `AyraSpeed` | Faster loading of pictures |
+[How the code is organised](docs/architecture.md) explains every class and where to start.
 
 ## Questions
 
@@ -341,6 +282,17 @@ Check that notifications for AyraGram are on in Android's settings, and let the 
 background. Some phones stop apps to save battery.
 
 </details>
+
+More answers are in the [FAQ](docs/faq.md). [SUPPORT.md](SUPPORT.md) shows where to get help.
+
+## Guides
+
+| Using the app | Working on it |
+| --- | --- |
+| [Features](docs/features.md) | [Build from source](docs/building.md) |
+| [Questions and answers](docs/faq.md) | [How the code is organised](docs/architecture.md) |
+| [Privacy](PRIVACY.md) | [Contributing](CONTRIBUTING.md) |
+| [Getting help](SUPPORT.md) | [Maintaining and releasing](docs/maintaining.md) |
 
 ## Contributing
 

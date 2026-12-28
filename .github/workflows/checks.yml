@@ -1,6 +1,6 @@
 name: Checks
 
-# Quick checks only. A full build needs private keys and a lot of time, so it is not done here.
+# Quick checks of the files. compile.yml compiles the Java code.
 
 on:
   push:

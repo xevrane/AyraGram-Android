@@ -1,0 +1,13 @@
+# Groups for "Generate release notes" on GitHub.
+changelog:
+  exclude:
+    labels: [invalid, duplicate, wontfix]
+  categories:
+    - title: New features
+      labels: [enhancement]
+    - title: Fixes
+      labels: [bug]
+    - title: Guides
+      labels: [documentation]
+    - title: Other changes
+      labels: ["*"]

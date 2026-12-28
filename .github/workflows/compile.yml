@@ -1,0 +1,37 @@
+name: Compile
+
+# Compiles all Java code. It uses no keys, so it is safe for pull requests from anyone.
+# The C++ code and the finished app are not built here, because that takes hours.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Get the two libraries that the Java code needs
+        run: git submodule update --init --depth 1 TMessagesProj_Modules/media TMessagesProj_Modules/jlatexmath
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Compile
+        run: >
+          bash gradlew --no-daemon --console=plain
+          "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g"
+          :TMessagesProj:compileDebugJavaWithJavac

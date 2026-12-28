@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Quick checks for the repository: secrets, broken links and damaged files. Needs only Python."""
 import json
+import posixpath
 import re
 import subprocess
 import sys
@@ -63,7 +64,7 @@ def check_pages(files):
             if re.match(r"[a-z]+:", link):
                 continue
             target, _, anchor = link.partition("#")
-            full = (Path(name).parent / target).as_posix() if target else name
+            full = posixpath.normpath(posixpath.join(posixpath.dirname(name), target)) if target else name
             if full not in known and not any(f.startswith(full.rstrip("/") + "/") for f in known):
                 error(name, f"broken link {link}")
             elif anchor and full.endswith(".md") and anchor not in anchors(read(full)):
