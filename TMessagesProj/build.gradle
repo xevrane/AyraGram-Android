@@ -158,6 +158,10 @@ android {
     defaultConfig {
         minSdk 23
 
+        // Your own keys from https://my.telegram.org, kept in local.properties
+        buildConfigField "int", "AYRA_API_ID", (getProps("AYRA_API_ID") ?: "0")
+        buildConfigField "String", "AYRA_API_HASH", "\"" + (getProps("AYRA_API_HASH") ?: "") + "\""
+
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 
         multiDexEnabled true

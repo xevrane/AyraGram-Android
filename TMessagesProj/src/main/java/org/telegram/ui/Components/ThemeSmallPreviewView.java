@@ -559,7 +559,7 @@ public class ThemeSmallPreviewView extends FrameLayout implements NotificationCe
                     drawable = bitmapDrawable;
                 }
             } else if (!(chatThemeItem.chatTheme != null && chatThemeItem.chatTheme.isAnyStub())) {
-                drawable = new MotionBackgroundDrawable(0xffdbddbb, 0xff6ba587, 0xffd5d88d, 0xff88b884, true);
+                drawable = new MotionBackgroundDrawable(0xffddd4f6, 0xffb3a0ea, 0xffecdcf3, 0xffa596e2, true);
             }
         }
 

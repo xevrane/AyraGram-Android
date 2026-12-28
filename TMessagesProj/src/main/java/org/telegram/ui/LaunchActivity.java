@@ -6138,7 +6138,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (!ApplicationLoader.isStandaloneBuild() && !ApplicationLoader.isBetaBuild()) {
             return;
         }
-        if (!force && !BuildVars.CHECK_UPDATES) {
+        if (!BuildVars.CHECK_UPDATES) {
+            // Telegram's update is the official app, not AyraGram
+            if (progress != null) {
+                progress.end();
+            }
             return;
         }
         if (ApplicationLoader.applicationLoaderInstance.isCustomUpdate()) {

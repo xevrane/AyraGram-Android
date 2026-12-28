@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telegram</string>
-    <string name="AppNameBeta">Telegram Beta</string>
+    <string name="AppName">AyraGram</string>
+    <string name="AppNameBeta">AyraGram Beta</string>
     <string name="LanguageName">English</string>
     <string name="English">English</string>
     <string name="LanguageNameInEnglish">English</string>
@@ -4223,18 +4223,18 @@
     <string name="ViewMessageStatistic">Message Statistic</string>
     <string name="ViewMessage">Open Message</string>
     <!--Intro view-->
-    <string name="Page1Title">Telegram</string>
-    <string name="Page2Title">Fast</string>
-    <string name="Page3Title">Free</string>
-    <string name="Page4Title">Secure</string>
+    <string name="Page1Title">AyraGram</string>
+    <string name="Page2Title">Ghost Mode</string>
+    <string name="Page3Title">Your style</string>
+    <string name="Page4Title">Private</string>
     <string name="Page5Title">Powerful</string>
-    <string name="Page6Title">Cloud-Based</string>
-    <string name="Page1Message">The world\'s **fastest** messaging app.\nIt is **free** and **secure**.</string>
-    <string name="Page2Message">**Telegram** delivers messages faster than\nany other application.</string>
-    <string name="Page3Message">**Telegram** provides free unlimited cloud storage for chats and media.</string>
-    <string name="Page4Message">**Telegram** keeps your messages safe\nfrom hacker attacks.</string>
-    <string name="Page5Message">**Telegram** has no limits on\nthe size of your media and chats.</string>
-    <string name="Page6Message">**Telegram** lets you access your messages\nfrom multiple devices.</string>
+    <string name="Page6Title">Everywhere</string>
+    <string name="Page1Message">A **smooth** and **private** Telegram app.\nIt is **free** and open source.</string>
+    <string name="Page2Message">Read chats without showing it,\nwith **your own rules** for each chat.</string>
+    <string name="Page3Message">A calm **purple** design,\nin dark and light.</string>
+    <string name="Page4Message">Lock your chats with a **PIN**\nthat only you know.</string>
+    <string name="Page5Message">All your chats, media and calls,\nfrom **your Telegram account**.</string>
+    <string name="Page6Message">Your messages stay in sync\non **all your devices**.</string>
     <string name="StartMessaging">Start Messaging</string>
     <!-- VoIP -->
     <string name="AccountSettings">Account Settings</string>
@@ -5813,11 +5813,11 @@
     <string name="BioLimitSubtitle">Add more symbols and use links in your bio.</string>
     <string name="AppIcon">App Icon</string>
     <string name="AppIconDefault">Default</string>
-    <string name="AppIconVintage">Vintage</string>
-    <string name="AppIconAqua">Aqua</string>
-    <string name="AppIconPremium">Premium</string>
-    <string name="AppIconTurbo">Turbo</string>
-    <string name="AppIconNox">Nox</string>
+    <string name="AppIconVintage">Dark</string>
+    <string name="AppIconAqua">Light</string>
+    <string name="AppIconPremium">Deep</string>
+    <string name="AppIconTurbo">Outline</string>
+    <string name="AppIconNox">Sleepy</string>
     <string name="AppIconChangedTo">App icon has been changed to %1$s</string>
     <string name="FileTooLarge">File Too Large</string>
     <string name="PremiumPreviewAppIcon">Premium App Icon</string>

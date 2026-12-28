@@ -4781,10 +4781,15 @@ public class LocaleController {
 
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
+        return com.ayragram.AyraStrings.rename(key, stringRes, findStringV2(key, stringRes, fallback));
+    }
+
+    @Nullable
+    private String findStringV2(String key, @StringRes int stringRes, String fallback) {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 
-        if (BuildVars.USE_CLOUD_STRINGS) {
+        if (BuildVars.USE_CLOUD_STRINGS && !com.ayragram.AyraStrings.isOwn(key, stringRes)) {
             value = localizationExternal.getByResNameOrResId(context, key, stringRes);
             if (value != null) {
                 return value;
