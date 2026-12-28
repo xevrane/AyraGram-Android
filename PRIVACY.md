@@ -1,0 +1,45 @@
+# Privacy
+
+AyraGram has no server of its own, and it adds no statistics or ads to Telegram's app.
+
+This page describes what AyraGram adds. Telegram has its own
+[privacy policy](https://telegram.org/privacy) for your account and messages.
+
+## What is stored on your phone
+
+Everything is in the private storage of the app. Other apps cannot read it on a normal phone.
+
+| Data | File | Protection |
+| --- | --- | --- |
+| Settings, ghost rules, filters, snoozes and the list of locked chats | `ayragram.xml` | Not encrypted |
+| Your Chat Lock PIN | `ayragram.xml` | Stored as a salted hash |
+| Kept deleted and edited messages, if turned on | `ayra_history.db` and Telegram's own database | Not encrypted |
+| The newest update that was found | `ayra_update.xml` | Not encrypted |
+
+## Which other services are contacted
+
+Your messages, calls and files go through Telegram, as in any Telegram app.
+
+| Service | When | What it gets | How to avoid it |
+| --- | --- | --- | --- |
+| GitHub | A few times a day while you use the app | A question for the newest version | Turn off **Check by itself** under **Updates** |
+| Google Firebase | A notification arrives | Notifications that Telegram sends to your phone | Use a phone without Google services |
+| Google Translate | You turn on **Translate with Google** and translate | The text to translate | Leave it off, which is the default |
+
+These services also see your internet address, like any website you visit.
+
+If you turn on **Better link previews**, links to X, TikTok, Reddit and Instagram that you send are
+changed to other websites. The people who open them visit those websites. It is off by default.
+
+Links, bots and mini apps you open can contact their own websites. Telegram's own features, such as
+maps, use the same services as in the official app.
+
+## Other people's privacy
+
+Keeping deleted messages keeps things that others wanted to remove. Please be considerate, and
+follow the laws where you live.
+
+## Remove your data
+
+Log out in the app and uninstall it. To delete your Telegram account, use Telegram's own
+[account page](https://my.telegram.org/auth?to=delete).

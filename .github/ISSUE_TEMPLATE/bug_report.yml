@@ -1,0 +1,53 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please hide names, phone numbers and private messages before you post.
+        Never share your login code or `api_hash`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Also say what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we repeat it?
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AyraGram version
+      description: The version is at the bottom of Settings.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 9, Android 16
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Pictures or anything else
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the open issues and did not find this bug.
+          required: true
+        - label: I removed private information.
+          required: true

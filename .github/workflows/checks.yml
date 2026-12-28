@@ -1,0 +1,22 @@
+name: Checks
+
+# Quick checks only. A full build needs private keys and a lot of time, so it is not done here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the repository
+        run: python3 .github/check_repo.py

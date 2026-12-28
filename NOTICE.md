@@ -8,8 +8,8 @@ authors are kept in the source files.
 ## Changes
 
 AyraGram changed this code from December 2026 onwards. The changes include a new name, app ID
-and logo, purple themes, new start pages and app icons, and no update checks on Telegram's
-servers. The commits after the first one show every change.
+and logo, purple themes, new start pages and app icons, and updates from this
+repository instead of Telegram. The commits after the first one show every change.
 
 Telegram does not make, support or endorse AyraGram, so please do not send it AyraGram bug
 reports.
