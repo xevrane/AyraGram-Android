@@ -36,7 +36,7 @@ public class PhotoEditRadioCell extends FrameLayout {
             0xffffcd00,
             0xff81d281,
             0xff71c5d6,
-            0xff0072bc,
+            0xff4214b7,
             0xff662d91
     };
 
@@ -47,7 +47,7 @@ public class PhotoEditRadioCell extends FrameLayout {
             0xfff2e17c,
             0xffa4edae,
             0xff89dce5,
-            0xff2e8bc8,
+            0xff6844c1,
             0xffcd98e5
     };
 

@@ -208,7 +208,6 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
 
     private final static class IconHolderView extends LinearLayout implements Theme.Colorable {
         private Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         private AdaptiveIconImageView iconView;
         private TextView titleView;
@@ -222,7 +221,10 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
 
             setWillNotDraw(false);
             iconView = new AdaptiveIconImageView(context);
-            iconView.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
+            iconView.setPadding(AndroidUtilities.dp(5));
+            iconView.setCornerRadius(AndroidUtilities.dp(ICONS_ROUND_RADIUS - 5));
+            iconView.setOuterPadding(AndroidUtilities.dp(7));
+            iconView.setBackgroundOuterPadding(0);
             addView(iconView, LayoutHelper.createLinear(58, 58, Gravity.CENTER_HORIZONTAL));
 
             titleView = new TextView(context);
@@ -234,15 +236,12 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
             outlinePaint.setStyle(Paint.Style.STROKE);
             outlinePaint.setStrokeWidth(Math.max(2, AndroidUtilities.dp(0.5f)));
 
-            fillPaint.setColor(Color.WHITE);
         }
 
         @Override
         public void draw(Canvas canvas) {
             float stroke = outlinePaint.getStrokeWidth();
             AndroidUtilities.rectTmp.set(iconView.getLeft() + stroke, iconView.getTop() + stroke, iconView.getRight() - stroke, iconView.getBottom() - stroke);
-            canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(ICONS_ROUND_RADIUS), AndroidUtilities.dp(ICONS_ROUND_RADIUS), fillPaint);
-
             super.draw(canvas);
 
             canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(ICONS_ROUND_RADIUS), AndroidUtilities.dp(ICONS_ROUND_RADIUS), outlinePaint);
@@ -312,6 +311,7 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
         private Drawable foreground;
         private Path path = new Path();
         private int outerPadding = AndroidUtilities.dp(5);
+        private float cornerRadius;
         private int backgroundOuterPadding = AndroidUtilities.dp(42);
 
         public AdaptiveIconImageView(Context context) {
@@ -337,6 +337,11 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
             this.outerPadding = outerPadding;
         }
 
+        /** Shows the icon as a rounded square instead of a circle. */
+        public void setCornerRadius(float cornerRadius) {
+            this.cornerRadius = cornerRadius;
+        }
+
         public void setBackgroundOuterPadding(int backgroundOuterPadding) {
             this.backgroundOuterPadding = backgroundOuterPadding;
         }
@@ -357,6 +362,11 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
 
         private void updatePath() {
             path.rewind();
+            if (cornerRadius > 0) {
+                AndroidUtilities.rectTmp.set(getPaddingLeft(), getPaddingTop(), getWidth() - getPaddingRight(), getHeight() - getPaddingBottom());
+                path.addRoundRect(AndroidUtilities.rectTmp, cornerRadius, cornerRadius, Path.Direction.CW);
+                return;
+            }
             path.addCircle(getWidth() / 2f, getHeight() / 2f, Math.min(getWidth() - getPaddingLeft() - getPaddingRight(), getHeight() - getPaddingTop() - getPaddingBottom()) / 2f, Path.Direction.CW);
         }
     }

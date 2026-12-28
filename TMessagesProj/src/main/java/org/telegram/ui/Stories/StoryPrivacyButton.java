@@ -72,7 +72,7 @@ public class StoryPrivacyButton extends View {
             crossfadeT.set(animated, true);
         } else if (mine) {
             setIcon(R.drawable.msg_folders_channels, 17.33f);
-            setupGradient(0xFF16A5F2, 0xFF1180F7);
+            setupGradient(0xff6839de, 0xff6635e2);
             crossfadeT.set(animated, true);
         } else {
             draw = false;
@@ -101,7 +101,7 @@ public class StoryPrivacyButton extends View {
             crossfadeT.set(animated, !animated);
         } else if (mine) {
             setIcon(R.drawable.msg_folders_channels, 17.33f);
-            setupGradient(0xFF16A5F2, 0xFF1180F7);
+            setupGradient(0xff6839de, 0xff6635e2);
             crossfadeT.set(animated, !animated);
         } else {
             draw = false;

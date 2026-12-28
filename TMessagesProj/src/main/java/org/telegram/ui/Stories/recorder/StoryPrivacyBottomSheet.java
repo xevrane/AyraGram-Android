@@ -3269,7 +3269,7 @@ public class StoryPrivacyBottomSheet extends BottomSheet implements Notification
                 }
                 ThemeBind.textColor(subtitleTextView, Theme.key_dialogTextBlue2, resourcesProvider);
                 avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_CHANNELS);
-                avatarDrawable.setColor(0xFF16A5F2, 0xFF1180F7);
+                avatarDrawable.setColor(0xff6839de, 0xff6635e2);
             } else if (type == TYPE_CONTACTS) {
                 titleTextView.setText(getString(R.string.StoryPrivacyOptionContacts));
                 if (count == 1 && singleUser != null) {

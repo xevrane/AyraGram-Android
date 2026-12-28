@@ -4224,16 +4224,16 @@
     <string name="ViewMessage">Open Message</string>
     <!--Intro view-->
     <string name="Page1Title">AyraGram</string>
-    <string name="Page2Title">Ghost Mode</string>
-    <string name="Page3Title">Your style</string>
+    <string name="Page2Title">Your style</string>
+    <string name="Page3Title">All your chats</string>
     <string name="Page4Title">Private</string>
-    <string name="Page5Title">Powerful</string>
-    <string name="Page6Title">Everywhere</string>
+    <string name="Page5Title">Open source</string>
+    <string name="Page6Title">In sync</string>
     <string name="Page1Message">A **smooth** and **private** Telegram app.\nIt is **free** and open source.</string>
-    <string name="Page2Message">Read chats without showing it,\nwith **your own rules** for each chat.</string>
-    <string name="Page3Message">A calm **purple** design,\nin dark and light.</string>
-    <string name="Page4Message">Lock your chats with a **PIN**\nthat only you know.</string>
-    <string name="Page5Message">All your chats, media and calls,\nfrom **your Telegram account**.</string>
+    <string name="Page2Message">A calm **purple** design,\nand **six cat icons** to choose from.</string>
+    <string name="Page3Message">Messages, groups, channels and calls,\nfrom **your Telegram account**.</string>
+    <string name="Page4Message">Lock the app with a **passcode**\nand talk in **secret chats**.</string>
+    <string name="Page5Message">Anyone can **read the code**\nand see how the app works.</string>
     <string name="Page6Message">Your messages stay in sync\non **all your devices**.</string>
     <string name="StartMessaging">Start Messaging</string>
     <!-- VoIP -->

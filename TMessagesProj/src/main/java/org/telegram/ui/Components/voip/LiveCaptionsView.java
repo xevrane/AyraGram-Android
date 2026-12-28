@@ -201,7 +201,7 @@ public class LiveCaptionsView extends LinearLayout {
             textView.setIncludeFontPadding(false);
             addView(textView);
             animator = new DictationTextAnimator(textView);
-            animator.setColors(0xFF6BB9FF, Color.WHITE, true);
+            animator.setColors(0xffa688f2, Color.WHITE, true);
             avatar.setRoundRadius(dp(AVATAR_RADIUS));
             bgPaint.setColor(0xFF2B333B);
             setWillNotDraw(false);

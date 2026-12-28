@@ -153,12 +153,12 @@ public class WallpapersListActivity extends BaseFragment implements Notification
 
     private static final int[][] defaultColorsLight = new int[][]{
             new int[]{0xffddd4f6, 0xffb3a0ea, 0xffecdcf3, 0xffa596e2},
-            new int[]{0xff8dc0eb, 0xffb9d1ea, 0xffc6b1ef, 0xffebd7ef},
+            new int[]{0xffb5a2e5, 0xffb9d1ea, 0xffc6b1ef, 0xffebd7ef},
             new int[]{0xff97beeb, 0xffb1e9ea, 0xffc6b1ef, 0xffefb7dc},
-            new int[]{0xff8adbf2, 0xff888dec, 0xffe39fea, 0xff679ced},
+            new int[]{0xff8adbf2, 0xff888dec, 0xffe39fea, 0xff9d81e2},
             new int[]{0xffb0cdeb, 0xff9fb0ea, 0xffbbead5, 0xffb2e3dd},
             new int[]{0xffdaeac8, 0xffa2b4ff, 0xffeccbff, 0xffb9e2ff},
-            new int[]{0xffdceb92, 0xff8fe1d6, 0xff67a3f2, 0xff85d685},
+            new int[]{0xffdceb92, 0xff8fe1d6, 0xff9e82e7, 0xff85d685},
             new int[]{0xffeaa36e, 0xfff0e486, 0xfff29ebf, 0xffe8c06e},
             new int[]{0xffffc3b2, 0xffe2c0ff, 0xffffe7b2, 0xfff8cece},
             new int[]{0xffD3DFEA},
@@ -184,7 +184,7 @@ public class WallpapersListActivity extends BaseFragment implements Notification
             new int[]{0xff7F7FD0},
             new int[]{0xffC2E2ED},
             new int[]{0xffA5D6E7},
-            new int[]{0xff7FBAD0},
+            new int[]{0xffa292cd},
             new int[]{0xffD6C2B9},
             new int[]{0xff9C8882},
             new int[]{0xff000000}
@@ -230,7 +230,7 @@ public class WallpapersListActivity extends BaseFragment implements Notification
     };
 
     private static final int[] searchColors = new int[]{
-            0xff0076ff,
+            0xff5e27e7,
             0xffff0000,
             0xffff8a00,
             0xffffca00,

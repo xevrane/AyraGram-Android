@@ -322,7 +322,7 @@ public class DictationGlow {
         0.19f, 0.60f, 0.93f,   // deeper sky blue
         0.72f, 0.98f, 0.90f,   // mint highlight
     };
-    private final int[] lightSpark = {0xFF14B3B6, 0xFF1FB487, 0xFF2D9FE3};
+    private final int[] lightSpark = {0xFF14B3B6, 0xFF1FB487, 0xff724cd4};
 
     /**
      * Light palette from the chat theme: the standard blue accent (hue ≈ 190–225°) keeps the sea-glass default; other
@@ -476,7 +476,7 @@ public class DictationGlow {
     }
 
     private void drawFallback(Canvas canvas, RectF bubble, float radius, float intensity, float sweep, float level, float time) {
-        final int c1 = dark ? nightTint(0xFF1F6BFF) : 0xFF2EC4C6, c2 = dark ? nightTint(0xFF38D8FF) : 0xFF3CC9A0, c3 = dark ? nightTint(0xFF6E55FF) : 0xFF4FB3F0; // [DICT-NIGHT-HUE]
+        final int c1 = dark ? nightTint(0xff7243ea) : 0xFF2EC4C6, c2 = dark ? nightTint(0xFF38D8FF) : 0xFF3CC9A0, c3 = dark ? nightTint(0xFF6E55FF) : 0xff8d6ce2; // [DICT-NIGHT-HUE]
         final LinearGradient g = new LinearGradient(0, 0, bubble.width(), 0, new int[]{c1, c2, c3, c1}, null, Shader.TileMode.MIRROR);
         fallbackMatrix.reset();
         fallbackMatrix.postRotate(time * 40f, bubble.width() / 2f, bubble.height() / 2f);
@@ -634,7 +634,7 @@ public class DictationGlow {
             final int core, halo;
             if (dark) {
                 core = nightTint(tone[i] == 0 ? 0xFFFFFFFF : (tone[i] == 1 ? 0xFFBFE6FF : 0xFFD2C4FF)); // white / blue / violet [DICT-NIGHT-HUE]
-                halo = nightTint(tone[i] == 2 ? 0xFF9A7BFF : 0xFF6FB6FF);
+                halo = nightTint(tone[i] == 2 ? 0xFF9A7BFF : 0xffa88bf2);
             } else {
                 core = lightSpark[tone[i]];
                 halo = 0xFF9FF0DA;

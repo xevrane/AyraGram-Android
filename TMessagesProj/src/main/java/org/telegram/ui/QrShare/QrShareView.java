@@ -614,7 +614,7 @@ public class QrShareView extends View {
 
     /** The blur's stand-in: the backdrop's mean colour, nearly opaque (a blur of a gradient is close to its mean). */
     private void drawFrost(Canvas c, RectF bounds, float alpha) {
-        final int base = scene != null ? ColorUtils.blendARGB(scene.center, scene.edge, 0.5f) : 0xFF3A6EA5;
+        final int base = scene != null ? ColorUtils.blendARGB(scene.center, scene.edge, 0.5f) : 0xff6349a5;
         fill.setColor(base | 0xFF000000);
         fill.setAlpha((int) (255 * FROST_ALPHA * Utilities.clamp01(alpha)));
         c.drawRect(bounds, fill);
@@ -679,7 +679,7 @@ public class QrShareView extends View {
 
     static int slotIndex(int slot) {return Backdrops.orderToIndex(slot);}
 
-    static final int DEFAULT_TOP = 0xFF3FB1FF, DEFAULT_BOTTOM = 0xFF166ACE, DEFAULT_QR = 0xFF0075F1; // as tuned by the user 2026-10-15
+    static final int DEFAULT_TOP = 0xff8860ed, DEFAULT_BOTTOM = 0xff582bc8, DEFAULT_QR = 0xff541be6; // as tuned by the user 2026-10-15
 
     private Scene colorScene(int i) {
         final Scene s = new Scene();
@@ -934,7 +934,7 @@ public class QrShareView extends View {
         }
         if (!QrRender.hasEffects() || !hasBlur(c)) {
             // the caller clips to its glass
-            final int base = scene != null ? ColorUtils.blendARGB(scene.center, scene.edge, 0.5f) : 0xFF3A6EA5;
+            final int base = scene != null ? ColorUtils.blendARGB(scene.center, scene.edge, 0.5f) : 0xff6349a5;
             c.drawColor(ColorUtils.setAlphaComponent(base, (int) (255 * FROST_ALPHA)));
             return true;
         }

@@ -106,7 +106,7 @@ public class DictationControlsView extends View {
         if (!dark) {
             // [DICT-DAY-PLAIN] user 11-11: Day — the plain standard send button blue (no flowing teal gem, sheen or rim)
             gradPaint.setShader(null);
-            gradPaint.setColor(dayA != 0 ? dayA : 0xFF3A8EE6);
+            gradPaint.setColor(dayA != 0 ? dayA : 0xff7c58d8);
             gradPaint.setAlpha((int) (255 * a));
             canvas.drawCircle(cx, cy, r, gradPaint);
             grad = null; // the gem shaders are rebuilt if Night comes back
@@ -115,7 +115,7 @@ public class DictationControlsView extends View {
         if (grad == null || gemDark != dark) {
             gemDark = dark;
             // 3 closely related hues, wide soft transitions (Day: blue → sea-glass → teal; Night: blue → cyan → violet)
-            final int c = dark ? DictationGlow.nightTint(0xFF2FB8FF) : 0xFF1592B8; // [DICT-NIGHT-HUE]
+            final int c = dark ? DictationGlow.nightTint(0xff7d52ec) : 0xFF1592B8; // [DICT-NIGHT-HUE]
             grad = new android.graphics.LinearGradient(-1, 0, 1, 0, new int[]{gradB, c, gradA}, null, android.graphics.Shader.TileMode.MIRROR);
             gradPaint.setShader(grad);
             gemSheen = new android.graphics.RadialGradient(0, 0, 1, new int[]{0x2EFFFFFF, 0x1FFFFFFF, 0x0DFFFFFF, 0x00FFFFFF}, new float[]{0f, .35f, .7f, 1f}, android.graphics.Shader.TileMode.CLAMP);
@@ -396,7 +396,7 @@ public class DictationControlsView extends View {
     }
 
     /** Palette for the button gradient + island glass (Day sea-glass / Night glow). */
-    private int dayA = 0xFF0E9AA2, dayB = 0xFF1C7AD2, dayRim = 0xFF1C7AD2, dayIconBase = 0xFF8A8F94, dayIconRaw = 0x991B2227;
+    private int dayA = 0xFF0E9AA2, dayB = 0xff5d31cc, dayRim = 0xff5d31cc, dayIconBase = 0xFF8A8F94, dayIconRaw = 0x991B2227;
 
     public void setDayIconBase(int c) {
         dayIconBase = c | 0xFF000000; // (opaque: the ■ island / glints keep their look)
@@ -418,7 +418,7 @@ public class DictationControlsView extends View {
 
     public void setPalette(boolean dark, int icon) {
         this.dark = dark;
-        gradA = dark ? DictationGlow.nightTint(0xFF2F7BFF) : dayA; // [DICT-NIGHT-HUE]
+        gradA = dark ? DictationGlow.nightTint(0xff7d52ec) : dayA; // [DICT-NIGHT-HUE]
         gradB = dark ? DictationGlow.nightTint(0xFF8E5BFF) : dayB;
         grad = null; // the gem's shaders are rebuilt for the new palette
         islandFill.setColor(dark ? 0x66303640 : 0xA6FFFFFF); // light translucent tint over the blur

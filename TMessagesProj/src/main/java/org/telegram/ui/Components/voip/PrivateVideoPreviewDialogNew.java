@@ -89,7 +89,7 @@ public abstract class PrivateVideoPreviewDialogNew extends FrameLayout implement
     private final BitmapShaderTools bgGreenShaderTools = new BitmapShaderTools(80, 80);
     private final BitmapShaderTools bgBlueVioletShaderTools = new BitmapShaderTools(80, 80);
     private final MotionBackgroundDrawable bgGreen = new MotionBackgroundDrawable(0xFF5FD051, 0xFF00B48E, 0xFFA9CC66, 0xFF5AB147, 0, false, true);
-    private final MotionBackgroundDrawable bgBlueViolet = new MotionBackgroundDrawable(0xFF00A3E6, 0xFF296EF7, 0xFF18CEE2, 0xFF3FB2FF, 0, false, true);
+    private final MotionBackgroundDrawable bgBlueViolet = new MotionBackgroundDrawable(0xff5019dd, 0xff764be4, 0xFF18CEE2, 0xff8860ed, 0, false, true);
     private final GestureDetector scrollGestureDetector;
 
     public PrivateVideoPreviewDialogNew(Context context, float startLocationX, float startLocationY) {

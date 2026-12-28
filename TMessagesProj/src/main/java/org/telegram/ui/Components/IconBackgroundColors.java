@@ -1,10 +1,10 @@
 package org.telegram.ui.Components;
 
 public enum IconBackgroundColors {
-    BLUE(0xFF1CA5ED, 0xFF1488E1),
-    BLUE_ALT(0xFF1CA5ED, 0xFF1387E1),
-    BLUE_DEEP(0xFF4F85F6, 0xFF3568E8),
-    BLUE_LIGHT(0xFF1BA4ED, 0xFF1488E1),
+    BLUE(0xff6a3edb, 0xff5e2fd6),
+    BLUE_ALT(0xff6a3edb, 0xff5d2dd6),
+    BLUE_DEEP(0xff906de7, 0xff6a3edb),
+    BLUE_LIGHT(0xff6a3dda, 0xff5e2fd6),
 
     ORANGE(0xFFF09F1B, 0xFFE18A11),
     ORANGE_DEEP(0xFFF28B31, 0xFFE26314),

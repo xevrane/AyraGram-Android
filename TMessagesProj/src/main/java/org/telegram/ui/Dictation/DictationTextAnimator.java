@@ -210,7 +210,7 @@ public class DictationTextAnimator {
         this.accent = accent;
         this.base = base;
         // the glow's palette through the glyphs: Night blue → violet, Day blue → sea green (sea glass)
-        this.shimmerMid = DictationGlow.nightTint(dark ? 0xFF5B8CFF : 0xFF1565C8); // [DICT-NIGHT-HUE] (Day too: an orange theme's Enhancing isn't teal)
+        this.shimmerMid = DictationGlow.nightTint(dark ? 0xFF5B8CFF : 0xff552ac3); // [DICT-NIGHT-HUE] (Day too: an orange theme's Enhancing isn't teal)
         this.shimmerEnd = DictationGlow.nightTint(dark ? 0xFFA27CFF : 0xFF0E8C84);
         this.tintK = dark ? .6f : .75f; // Dark: the tint over white stays light; Light: over near-black stays dark
         shimmerShader = null;

@@ -133,13 +133,13 @@ public class GiftedUserCell extends UserCell {
             if (boost.giveaway) {
                 if (giveawayDrawable == null) {
                     giveawayDrawable = getResources().getDrawable(R.drawable.mini_giveaway);
-                    giveawayDrawable.setColorFilter(new PorterDuffColorFilter(0XFF3391d4, PorterDuff.Mode.MULTIPLY));
+                    giveawayDrawable.setColorFilter(new PorterDuffColorFilter(0xff7150c6, PorterDuff.Mode.MULTIPLY));
                 }
-                badgeTextView.setTextColor(0XFF3391d4);
+                badgeTextView.setTextColor(0xff7150c6);
                 badgeTextView.setCompoundDrawablesWithIntrinsicBounds(giveawayDrawable, null, null, null);
                 badgeTextView.setCompoundDrawablePadding(AndroidUtilities.dp(4));
                 badgeTextView.setText(LocaleController.getString(R.string.BoostingGiveaway));
-                badgeLayout.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(12), AndroidUtilities.dp(12), Theme.multAlpha(0XFF3391d4, 0.2f)));
+                badgeLayout.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(12), AndroidUtilities.dp(12), Theme.multAlpha(0xff7150c6, 0.2f)));
             }
         } else {
             badgeLayout.setVisibility(GONE);

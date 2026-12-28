@@ -2185,7 +2185,7 @@ final class WalletGiftStickers extends View {
         selectionStroke.setStyle(Paint.Style.STROKE);
         selectionStroke.setStrokeWidth(dp(2.66f));
         selectionStroke.setShadowLayer(dp(.75f), 0, 0, 0x50000000);
-        selectionDot.setColor(0xFF1A9CFF);
+        selectionDot.setColor(0xff8a6fe8);
         canvas.save();
         canvas.rotate(s.rotation.value, cx, cy);
         canvas.drawArc(cx - r, cy - r, cx + r, cy + r, 0, 180, false, selectionDash);

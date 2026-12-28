@@ -213,7 +213,7 @@ public class VoiceLiveOverlay extends View {
     private long lastRecord;
 
     private boolean dark;
-    private int textColor, accent = 0xFF3A8FE5;
+    private int textColor, accent = 0xff7c57d7;
     private boolean blurOk;
 
     // text

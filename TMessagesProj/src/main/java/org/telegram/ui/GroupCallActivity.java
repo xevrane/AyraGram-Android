@@ -920,7 +920,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
             } else if (currentProgress >= 0.5f && currentProgress <= 0.75f) {
                 currentColor = 0xff57BC6B;
             } else {
-                currentColor = 0xff4DA6DF;
+                currentColor = 0xff8668d4;
             }
             int color;
             if (prevColor == 0) {
@@ -5322,7 +5322,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         callMessageEnterView.setFilters(new InputFilter[]{
             new InputFilter.LengthFilter(maxGroupCallMessageLength)
         });
-        callMessageEnterView.getEditText().setLinkTextColor(0xFF4db8ff);
+        callMessageEnterView.getEditText().setLinkTextColor(0xff916def);
         callMessageEnterView.setHint(getString(R.string.TypeMessage));
         callMessageEnterView.getEditText().addTextChangedListener(new TextWatcher() {
             @Override

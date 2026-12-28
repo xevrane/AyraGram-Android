@@ -137,7 +137,7 @@ public class ChooseSpeedLayout {
                 a == 3 && Math.abs(currentVideoSpeed - 1.5f) < 0.1f ||
                 a == 4 && Math.abs(currentVideoSpeed - 2.0f) < 0.1f
             )) {
-                speedItems[a].setColors(0xff6BB6F9, 0xff6BB6F9);
+                speedItems[a].setColors(0xffa386ed, 0xffa386ed);
             } else {
                 speedItems[a].setColors(0xfffafafa, 0xfffafafa);
             }

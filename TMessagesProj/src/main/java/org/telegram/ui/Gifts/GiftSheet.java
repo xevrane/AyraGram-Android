@@ -1422,7 +1422,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
             priceView.setPadding(dp(10), 0, dp(10), 0);
             priceView.setGravity(Gravity.CENTER);
 
-            priceView.setTextColor(0xFF3391D4);
+            priceView.setTextColor(0xff7150c6);
             card.addView(priceLayout, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM, 0, 0, 0, 11));
 
             priceBackground = new StarsBackgroundView(context);
@@ -1885,7 +1885,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
             priceView.setText(tier.getFormattedPrice());
             goldPriceStyle = 0;
             priceBackground.setBackground(Theme.createRoundRectDrawable(dp(13), 0x193391D4));
-            priceView.setTextColor(0xFF3391D4);
+            priceView.setTextColor(0xff7150c6);
             ((MarginLayoutParams) priceLayout.getLayoutParams()).topMargin = dp(130);
             ((FrameLayout.LayoutParams) priceLayout.getLayoutParams()).gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
 

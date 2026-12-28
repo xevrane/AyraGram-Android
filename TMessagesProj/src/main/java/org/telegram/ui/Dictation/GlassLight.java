@@ -32,7 +32,7 @@ final class GlassLight {
     private GlassLight() {}
 
     private static final int STEPS = 48;
-    private static int lightA = 0xFF00A9B4, lightB = 0xFF1E8EE6;
+    private static int lightA = 0xFF00A9B4, lightB = 0xff693fd5;
 
     /** Day anchors from the glow constructor (cached filters are rebuilt). */
     static void setLightColors(int a, int b) {
@@ -55,7 +55,7 @@ final class GlassLight {
         android.graphics.ColorFilter f = filters[dark ? 1 : 0][k];
         if (f == null) {
             final float ph = k / (float) STEPS;
-            final int col = dark ? DictationGlow.nightTint(ColorUtils.blendARGB(0xFF1F6BFF, 0xFF8E5BFF, ph)) : ColorUtils.blendARGB(lightA, lightB, ph); // Light: the constructor palette [DICT-NIGHT-HUE]
+            final int col = dark ? DictationGlow.nightTint(ColorUtils.blendARGB(0xff7243ea, 0xFF8E5BFF, ph)) : ColorUtils.blendARGB(lightA, lightB, ph); // Light: the constructor palette [DICT-NIGHT-HUE]
             f = filters[dark ? 1 : 0][k] = new android.graphics.PorterDuffColorFilter(col, android.graphics.PorterDuff.Mode.SRC_IN);
         }
         return f;

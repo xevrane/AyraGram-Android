@@ -1613,7 +1613,7 @@ public class VoiceFieldOverlay extends View {
     private void drawGem(Canvas canvas, float cx, float cy, float r, float a, long now) {
         if (!dark) return; // Day: the plain send blue (as the first VTT)
         if (gem == null) {
-            final int ga = DictationGlow.nightTint(0xFF2F7BFF), gb = DictationGlow.nightTint(0xFF8E5BFF), c = DictationGlow.nightTint(0xFF2FB8FF);
+            final int ga = DictationGlow.nightTint(0xff7d52ec), gb = DictationGlow.nightTint(0xFF8E5BFF), c = DictationGlow.nightTint(0xff7d52ec);
             gem = new LinearGradient(-1, 0, 1, 0, new int[]{gb, c, ga}, null, Shader.TileMode.MIRROR);
             gemPaint.setShader(gem);
             gemSheen = new android.graphics.RadialGradient(0, 0, 1, new int[]{0x2EFFFFFF, 0x1FFFFFFF, 0x0DFFFFFF, 0x00FFFFFF}, new float[]{0f, .35f, .7f, 1f}, Shader.TileMode.CLAMP);

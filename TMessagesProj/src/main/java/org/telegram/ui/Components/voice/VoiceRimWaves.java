@@ -78,7 +78,7 @@ public final class VoiceRimWaves {
         """;
 
     /** blue, cyan, mid blue (the record gem's Night mesh palette, VoiceGem.MESH_NIGHT[0..2] in Anim; inlined: no gem here) */
-    private static final int[] PAL = {0xFF2F6BFF, 0xFF33C2FF, 0xFF4A9BFF};
+    private static final int[] PAL = {0xFF2F6BFF, 0xff8055ec, 0xff8f6aee};
 
     private Object shader; // RuntimeShader
     private final Paint paint = new Paint();
