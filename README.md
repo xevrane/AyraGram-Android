@@ -1,46 +1,82 @@
-## Telegram messenger for Android
+# AyraGram for Android
 
-[Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
-This repo contains the official source code for [Telegram App for Android](https://play.google.com/store/apps/details?id=org.telegram.messenger).
+An unofficial, open source Telegram app for Android with a calm purple design. It uses your
+normal Telegram account and Telegram's own servers, so your chats are the same everywhere.
 
-## Creating your Telegram Application
+There is also [AyraGram for Windows](https://github.com/xevrane/AyraGram).
 
-We welcome all developers to use our API and source code to create applications on our platform.
-There are several things we require from **all developers** for the moment.
+![Start pages](docs/start-pages.png)
 
-1. [**Obtain your own api_id**](https://core.telegram.org/api/obtaining_api_id) for your application.
-2. Please **do not** use the name Telegram for your app — or make sure your users understand that it is unofficial.
-3. Kindly **do not** use our standard logo (white paper plane in a blue circle) as your app's logo.
-3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
-4. Please remember to publish **your** code too in order to comply with the licences.
+![Chats and settings](docs/look.png)
 
-### API, Protocol documentation
+## Status
 
-Telegram API manuals: https://core.telegram.org/api
+This is an early version, based on Telegram for Android 13.4.6. There is no download here yet.
 
-MTproto protocol manuals: https://core.telegram.org/mtproto
+| | |
+| --- | --- |
+| Done | Name, logo, purple light and dark themes, start pages and six cat app icons |
+| Tested | Start pages, login page, settings and app icons, on a virtual phone |
+| Not tested yet | Login, real chats, media and calls, on a real phone |
+| Not included yet | Extra features of the Windows app, such as Ghost mode and Chat Lock |
 
-### Compilation Guide
+Notifications may arrive late or not at all while the app is closed. They need a Firebase
+project, see [step 4](#build-from-source).
 
-**Note**: In order to support [reproducible builds](https://core.telegram.org/reproducible-builds), this repo contains dummy release.keystore,  google-services.json and filled variables inside BuildVars.java. Before publishing your own APKs please make sure to replace all these files with your own.
+AyraGram installs next to the official Telegram app and does not replace it. It needs
+Android 6 or newer.
 
-You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+## Build from source
 
-1. Clone the Telegram source code with its submodules:
+You need JDK 21, Android SDK 36, Android NDK 27.2.12479018 and Git. On Windows, run the
+commands in Git Bash and keep the folder path short.
+
+1. Get the code with its libraries:
+
    ```bash
-   git clone --recursive --shallow-submodules https://github.com/DrKLO/Telegram.git Telegram
+   git clone --recursive --shallow-submodules https://github.com/xevrane/AyraGram-Android.git
+   cd AyraGram-Android
    ```
-   In case you forgot the `--recursive` flag, change to the `Telegram` directory and run:
+
+2. Get your own free API ID and hash from
+   [my.telegram.org](https://core.telegram.org/api/obtaining_api_id).
+3. Make a file named `local.properties` in the main folder. Git ignores it, so your keys stay
+   private.
+
+   ```properties
+   sdk.dir=/path/to/Android/Sdk
+   AYRA_API_ID=12345
+   AYRA_API_HASH=your_api_hash
+   ```
+
+4. Optional, for notifications: make a [Firebase](https://console.firebase.google.com/) project
+   with the app ID `com.ayragram.app`, and replace
+   `TMessagesProj_AppStandalone/google-services.json` with your own file.
+5. Build a test version. The first build takes a while.
+
    ```bash
-   git submodule init && git submodule update --init --recursive --depth=1
+   bash gradlew :TMessagesProj_AppStandalone:assembleAfatDebug
    ```
-2. Copy your release.keystore into TMessagesProj/config
-3. Fill out RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD in gradle.properties to access your  release.keystore
-4.  Go to https://console.firebase.google.com/, create two android apps with application IDs org.telegram.messenger and org.telegram.messenger.beta, turn on firebase messaging and download google-services.json, which should be copied to the same folder as TMessagesProj.
-5. Open the project in the Studio (note that it should be opened, NOT imported).
-6. Fill out values in TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java – there’s a link for each of the variables showing where and which data to obtain.
-7. You are ready to compile Telegram.
 
-### Localization
+To build a version to share, use your own signing key. `ayraSigning()` in
+[build.gradle](TMessagesProj_AppStandalone/build.gradle) shows how `AYRA_SIGNING` in
+`local.properties` points to it. Never publish that key or its passwords.
 
-We moved all translations to https://translations.telegram.org/en/android/. Please use it.
+```bash
+bash gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone -PAYRA_ABI=arm64-v8a
+```
+
+## Contributing
+
+Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Disclaimer
+
+AyraGram is an independent project. It is not made, endorsed or supported by Telegram, and it
+comes without any warranty.
+
+## Licence and credits
+
+AyraGram is free software under the [GNU GPL v2](LICENSE). It is a changed version of
+[Telegram for Android](https://github.com/TelegramMessenger/Telegram-Android). See
+[NOTICE.md](NOTICE.md).
