@@ -36,6 +36,7 @@ Looking for the computer version? Get [AyraGram for Windows](https://github.com/
 - [AyraGram and Telegram](#ayragram-and-telegram)
 - [Screenshots](#screenshots)
 - [Features](#features)
+- [Android and Windows](#android-and-windows)
 - [Speed](#speed)
 - [Tests](#tests)
 - [Privacy and security](#privacy-and-security)
@@ -80,6 +81,10 @@ Looking for the computer version? Get [AyraGram for Windows](https://github.com/
 | Jump to any chat, setting or action from one box | – | ✅ |
 | Keep deleted and edited messages | – | ✅ |
 | Hide messages by word, or from one person | – | ✅ |
+| Picture of a message with Message Shot | – | ✅ |
+| Quiet hours without sounds and pop-ups | – | ✅ |
+| Hide the app from recordings and screenshots | – | ✅ |
+| Ask before a sticker, GIF or voice message is sent | – | ✅ |
 | No ads in channels | Premium | ✅ |
 | Official support from Telegram | ✅ | – |
 
@@ -131,8 +136,11 @@ Chat Lock hides chats in the app. It is not encryption.
 ### Message history and filters
 
 - Keep messages that others delete, and earlier versions of edited ones. Off by default
+- **Edit history** shows every earlier version of a message
+- Delete everything that was kept with one button
 - Hide messages by word or regular expression, in every chat or only in one
 - **Shadow ban** hides one person's messages without blocking them
+- Hide what blocked people write in groups
 - Copy your rules and share them with friends
 
 ### Design
@@ -157,6 +165,30 @@ Chat Lock hides chats in the app. It is not encryption.
 - **Backup** of your AyraGram settings as text
 
 </details>
+
+## Android and Windows
+
+Your chats are the same in both apps. AyraGram's own settings are separate.
+
+| Feature | Android | Windows |
+| --- | :---: | :---: |
+| Ghost mode with timers and a rule for each chat | ✅ | ✅ |
+| Chat Lock, a PIN for single chats | ✅ | ✅ |
+| Quick jump, Catch me up, Waiting for you and Snooze | ✅ | ✅ |
+| Keep deleted messages and earlier versions of edited ones | ✅ | ✅ |
+| Message filters and shadow ban | ✅ | ✅ |
+| Hide ads, stories and reactions | ✅ | ✅ |
+| Quiet hours, Message Shot, message details and IDs | ✅ | ✅ |
+| Hide the app from recordings | ✅ | ✅ |
+| Backup of your settings, and updates inside the app | ✅ | ✅ |
+| Local Premium | – | ✅ |
+| Two chats side by side | – | ✅ |
+| Organised Saved Messages | – | ✅ |
+| New voice and music player, viewer and call screens | – | ✅ |
+| Compact chat list, your own font and message width | – | ✅ |
+
+Local Premium shows the Premium star beside your name, only on your own screen. It is not
+Telegram Premium.
 
 ## Speed
 
