@@ -129,7 +129,6 @@ import org.telegram.messenger.AuthTokensHelper;
 import org.telegram.messenger.BillingController;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.BuildVars;
-import org.telegram.messenger.CallReceiver;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
@@ -2946,64 +2945,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         currentDoneType = DONE_TYPE_FLOATING;
                         needShowProgress(0, false);
 
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && AndroidUtilities.isSimAvailable()) {
-                            boolean allowCall = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
-                            boolean allowCancelCall = getParentActivity().checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
-                            boolean allowReadCallLog = Build.VERSION.SDK_INT < Build.VERSION_CODES.P || getParentActivity().checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED;
-                            boolean allowReadPhoneNumbers = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_NUMBERS) == PackageManager.PERMISSION_GRANTED;;
-                            if (codeField != null && "888".equals(codeField.getText())) {
-                                allowCall = true;
-                                allowCancelCall = true;
-                                allowReadCallLog = true;
-                                allowReadPhoneNumbers = true;
-                            }
-                            if (checkPermissions) {
-                                permissionsItems.clear();
-                                if (!allowCall) {
-                                    permissionsItems.add(Manifest.permission.READ_PHONE_STATE);
-                                }
-                                if (!allowCancelCall) {
-                                    permissionsItems.add(Manifest.permission.CALL_PHONE);
-                                }
-                                if (!allowReadCallLog) {
-                                    permissionsItems.add(Manifest.permission.READ_CALL_LOG);
-                                }
-                                if (!allowReadPhoneNumbers && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                    permissionsItems.add(Manifest.permission.READ_PHONE_NUMBERS);
-                                }
-                                if (!permissionsItems.isEmpty()) {
-                                    SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-                                    if (preferences.getBoolean("firstlogin", true) || getParentActivity().shouldShowRequestPermissionRationale(Manifest.permission.READ_PHONE_STATE) || getParentActivity().shouldShowRequestPermissionRationale(Manifest.permission.READ_CALL_LOG)) {
-                                        preferences.edit().putBoolean("firstlogin", false).commit();
-                                        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-
-                                        builder.setPositiveButton(getString("Continue", R.string.Continue), null);
-                                        int resId;
-                                        if (!allowCall && (!allowCancelCall || !allowReadCallLog)) {
-                                            builder.setMessage(getString("AllowReadCallAndLog", R.string.AllowReadCallAndLog));
-                                            resId = R.raw.calls_log;
-                                        } else if (!allowCancelCall || !allowReadCallLog) {
-                                            builder.setMessage(getString("AllowReadCallLog", R.string.AllowReadCallLog));
-                                            resId = R.raw.calls_log;
-                                        } else {
-                                            builder.setMessage(getString("AllowReadCall", R.string.AllowReadCall));
-                                            resId = R.raw.incoming_calls;
-                                        }
-                                        builder.setTopAnimation(resId, 46, false, Theme.getColor(Theme.key_dialogTopBackground)); builder.setTopBackgroundColorKey(Theme.key_dialogTopBackground, null);
-                                        permissionsDialog = showDialog(builder.create());
-                                        confirmedNumber = true;
-                                    } else {
-                                        try {
-                                            getParentActivity().requestPermissions(permissionsItems.toArray(new String[0]), 6);
-                                        } catch (Exception e) {
-                                            FileLog.e(e);
-                                        }
-                                    }
-                                    return;
-                                }
-                            }
-                        }
-
                         confirmView.animateProgress(()->{
                             confirmView.dismiss();
                             AndroidUtilities.runOnUIThread(()-> {
@@ -3019,66 +2960,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
             if (phoneNumberConfirmView != null) {
                 phoneNumberConfirmView.dismiss();
-            }
-
-            boolean simcardAvailable = AndroidUtilities.isSimAvailable();
-            boolean allowCall = true;
-            boolean allowCancelCall = true;
-            boolean allowReadCallLog = true;
-            boolean allowReadPhoneNumbers = true;
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && simcardAvailable) {
-                allowCall = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
-                allowCancelCall = getParentActivity().checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
-                allowReadCallLog = Build.VERSION.SDK_INT < Build.VERSION_CODES.P || getParentActivity().checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    allowReadPhoneNumbers = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_NUMBERS) == PackageManager.PERMISSION_GRANTED;
-                }
-                if (checkPermissions) {
-                    permissionsItems.clear();
-                    if (!allowCall) {
-                        permissionsItems.add(Manifest.permission.READ_PHONE_STATE);
-                    }
-                    if (!allowCancelCall) {
-                        permissionsItems.add(Manifest.permission.CALL_PHONE);
-                    }
-                    if (!allowReadCallLog) {
-                        permissionsItems.add(Manifest.permission.READ_CALL_LOG);
-                    }
-                    if (!allowReadPhoneNumbers && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        permissionsItems.add(Manifest.permission.READ_PHONE_NUMBERS);
-                    }
-                    if (!permissionsItems.isEmpty()) {
-                        SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-                        if (preferences.getBoolean("firstlogin", true) || getParentActivity().shouldShowRequestPermissionRationale(Manifest.permission.READ_PHONE_STATE) || getParentActivity().shouldShowRequestPermissionRationale(Manifest.permission.READ_CALL_LOG)) {
-                            preferences.edit().putBoolean("firstlogin", false).commit();
-                            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-
-                            builder.setPositiveButton(getString("Continue", R.string.Continue), null);
-                            int resId;
-                            if (!allowCall && (!allowCancelCall || !allowReadCallLog)) {
-                                builder.setMessage(getString("AllowReadCallAndLog", R.string.AllowReadCallAndLog));
-                                resId = R.raw.calls_log;
-                            } else if (!allowCancelCall || !allowReadCallLog) {
-                                builder.setMessage(getString("AllowReadCallLog", R.string.AllowReadCallLog));
-                                resId = R.raw.calls_log;
-                            } else {
-                                builder.setMessage(getString("AllowReadCall", R.string.AllowReadCall));
-                                resId = R.raw.incoming_calls;
-                            }
-                            builder.setTopAnimation(resId, 46, false, Theme.getColor(Theme.key_dialogTopBackground)); builder.setTopBackgroundColorKey(Theme.key_dialogTopBackground, null);
-                            permissionsDialog = showDialog(builder.create());
-                            confirmedNumber = true;
-                        } else {
-                            try {
-                                getParentActivity().requestPermissions(permissionsItems.toArray(new String[0]), 6);
-                            } catch (Exception e) {
-                                FileLog.e(e);
-                            }
-                        }
-                        return;
-                    }
-                }
             }
 
             if (countryState == COUNTRY_STATE_EMPTY) {
@@ -3120,8 +3001,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             }
 
             TLRPC.TL_codeSettings settings = new TLRPC.TL_codeSettings();
-            settings.allow_flashcall = simcardAvailable && allowCall && allowCancelCall && allowReadCallLog;
-            settings.allow_missed_call = simcardAvailable && allowCall;
+            // AyraGram doesn't read the calls of the phone, so the code is always typed by hand.
+            settings.allow_flashcall = false;
+            settings.allow_missed_call = AndroidUtilities.isSimAvailable();
             settings.allow_app_hash = settings.allow_firebase = PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices();
             if (forceDisableSafetyNet || TextUtils.isEmpty(BuildVars.SAFETYNET_KEY)) {
                 settings.allow_firebase = false;
@@ -3168,26 +3050,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             } else {
                 preferences.edit().remove("sms_hash").apply();
             }
-            if (settings.allow_flashcall) {
-                try {
-                    final Set<String> numbers = getUserPhoneNumbers();
-                    if (!numbers.isEmpty()) {
-                        settings.unknown_number = false;
-                        settings.current_number = numbers.stream().anyMatch(number -> PhoneNumberUtils.compare(phone, number));
-                    } else {
-                        settings.unknown_number = true;
-                        if (UserConfig.getActivatedAccountsCount() > 0) {
-                            settings.allow_flashcall = false;
-                        } else {
-                            settings.current_number = false;
-                        }
-                    }
-                } catch (Exception e) {
-                    settings.unknown_number = true;
-                    FileLog.e(e);
-                }
-            }
-
             TLObject req;
             if (activityMode == MODE_CHANGE_PHONE_NUMBER) {
                 TL_account.sendChangePhoneCode changePhoneCode = new TL_account.sendChangePhoneCode();
@@ -3935,7 +3797,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 missedCallDescriptionSubtitle2.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
                 missedCallDescriptionSubtitle2.setGravity(Gravity.CENTER_HORIZONTAL);
                 missedCallDescriptionSubtitle2.setLineSpacing(AndroidUtilities.dp(2), 1.0f);
-                missedCallDescriptionSubtitle2.setText(AndroidUtilities.replaceTags(getString(R.string.MissedCallDescriptionSubtitle2)));
+                missedCallDescriptionSubtitle2.setText("Don't answer. Open your list of calls and type the last digits of the number that called. AyraGram can't see your calls, so it doesn't fill them in by itself.");
 
                 addView(missedCallDescriptionSubtitle2, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 36, 28, 36, 12));
             } else if (currentType == AUTH_TYPE_FLASH_CALL) {
@@ -3983,7 +3845,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     blueImageView.setTranslationY(-AndroidUtilities.dp(24));
                 }
                 frameLayout.addView(blueImageView, LayoutHelper.createFrame(size, size, Gravity.LEFT | Gravity.TOP, 0, 0, 0, currentType == AUTH_TYPE_MESSAGE && !AndroidUtilities.isSmallScreen() ? -AndroidUtilities.dp(16) : 0));
-                titleTextView.setText(overrideTitle != null ? overrideTitle : getString(currentType == AUTH_TYPE_MESSAGE ? R.string.SentAppCodeTitle : R.string.SentSmsCodeTitle));
+                titleTextView.setText(overrideTitle != null ? overrideTitle : currentType == AUTH_TYPE_CALL ? "Answer the call" : getString(currentType == AUTH_TYPE_MESSAGE ? R.string.SentAppCodeTitle : R.string.SentSmsCodeTitle));
                 addView(titleTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 18, 0, 0));
                 int sideMargin = currentType == AUTH_TYPE_FRAGMENT_SMS ? 16 : 0;
                 addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, sideMargin, 17, sideMargin, 0));
@@ -4011,6 +3873,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             prevTypeTextView.setOnClickListener(v -> onBackPressed(true));
             addView(prevTypeTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 18, 0, 0));
             prevTypeTextView.setVisibility(View.GONE);
+
+            if (currentType == AUTH_TYPE_CALL || currentType == AUTH_TYPE_MISSED_CALL || currentType == AUTH_TYPE_FLASH_CALL) {
+                otherWayButton = new ButtonWithCounterView(context, false, null).setRound();
+                otherWayButton.setText("Get the code another way", false);
+                otherWayButton.setOnClickListener(v -> showOtherWays());
+                addView(otherWayButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER_HORIZONTAL, 32, 20, 32, 0));
+            }
 
             problemFrame = new FrameLayout(context);
 
@@ -4384,6 +4253,44 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             nextPressed = false;
         }
 
+        private ButtonWithCounterView otherWayButton;
+
+        /** AyraGram: what is left when the call does not help. */
+        private void showOtherWays() {
+            if (getParentActivity() == null || nextPressed || isResendingCode) {
+                return;
+            }
+            final ArrayList<CharSequence> names = new ArrayList<>();
+            final ArrayList<Runnable> actions = new ArrayList<>();
+            final boolean call = nextType == AUTH_TYPE_CALL || nextType == AUTH_TYPE_MISSED_CALL || nextType == AUTH_TYPE_FLASH_CALL;
+            if (nextType != 0) {
+                String name = nextType == AUTH_TYPE_FRAGMENT_SMS ? "Get the code on Fragment" : nextType == AUTH_TYPE_CALL ? "Let Telegram call and say the code" : call ? "Get a short call" : "Get the code by SMS";
+                final int left = timeTimer != null ? time / 1000 : 0;
+                if (left > 0) {
+                    name += String.format(Locale.US, " (in %d:%02d)", left / 60, left % 60);
+                }
+                names.add(name);
+                actions.add(() -> {
+                    if (timeTimer != null && time >= 1000) {
+                        BulletinFactory.of(LoginActivity.this).createSimpleBulletin(R.raw.chats_infotip, "Telegram allows this when the time below is up.").show();
+                    } else {
+                        timeText.setVisibility(VISIBLE);
+                        timeText.performClick();
+                    }
+                });
+            }
+            names.add("Use another phone number");
+            actions.add(() -> {
+                onBackPressed(true);
+                setPage(VIEW_PHONE_INPUT, true, null, true);
+            });
+            showDialog(new AlertDialog.Builder(getParentActivity())
+                .setTitle("Get the code another way")
+                .setItems(names.toArray(new CharSequence[0]), (dialog, which) -> actions.get(which).run())
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create());
+        }
+
         private void resendCode() {
             if (nextPressed || isResendingCode || isRequestingFirebaseSms) {
                 return;
@@ -4564,11 +4471,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             } else if (currentType == AUTH_TYPE_FLASH_CALL) {
                 AndroidUtilities.setWaitingForCall(true);
                 NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didReceiveCall);
-                if (restore) {
-                    AndroidUtilities.runOnUIThread(() -> {
-                        CallReceiver.checkLastReceivedCall();
-                    });
-                }
             }
 
             currentParams = params;
@@ -4656,9 +4558,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 } else if (currentType == AUTH_TYPE_SMS) {
                     str = AndroidUtilities.replaceTags(LocaleController.formatString("SentSmsCode", R.string.SentSmsCode, LocaleController.addNbsp(number)));
                 } else if (currentType == AUTH_TYPE_FLASH_CALL) {
-                    str = AndroidUtilities.replaceTags(LocaleController.formatString("SentCallCode", R.string.SentCallCode, LocaleController.addNbsp(number)));
+                    str = AndroidUtilities.replaceTags("Telegram is calling **" + LocaleController.addNbsp(number) + "**, but AyraGram doesn't read your calls. Please get the code another way.");
                 } else if (currentType == AUTH_TYPE_CALL) {
-                    str = AndroidUtilities.replaceTags(LocaleController.formatString("SentCallOnly", R.string.SentCallOnly, LocaleController.addNbsp(number)));
+                    str = AndroidUtilities.replaceTags("Telegram is calling **" + LocaleController.addNbsp(number) + "**. Answer the call, listen to the code and type it here.");
                 } else if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
                     str = AndroidUtilities.replaceTags(LocaleController.formatString("SentFragmentCode", R.string.SentFragmentCode, LocaleController.addNbsp(number)));
                 }
@@ -4711,10 +4613,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 } else {
                     timeText.setVisibility(GONE);
                 }
-                String callLogNumber = restore ? AndroidUtilities.obtainLoginPhoneCall(pattern) : null;
-                if (callLogNumber != null) {
-                    onNextPressed(callLogNumber);
-                } else if (catchedPhone != null) {
+                if (catchedPhone != null) {
                     onNextPressed(catchedPhone);
                 } else if (nextType == AUTH_TYPE_CALL || nextType == AUTH_TYPE_SMS || nextType == AUTH_TYPE_PHRASE || nextType == AUTH_TYPE_WORD || nextType == AUTH_TYPE_MISSED_CALL) {
                     createTimer();
@@ -4988,7 +4887,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             getMessagesController().removeSuggestion(0, "VALIDATE_PHONE_NUMBER");
 
                             if (currentType == AUTH_TYPE_FLASH_CALL) {
-                                AndroidUtilities.endIncomingCall();
                             }
 
                             animateSuccess(()-> {
@@ -5188,9 +5086,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                 } else if (currentType == AUTH_TYPE_FLASH_CALL) {
                                     AndroidUtilities.setWaitingForCall(true);
                                     NotificationCenter.getGlobalInstance().addObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveCall);
-                                    AndroidUtilities.runOnUIThread(() -> {
-                                        CallReceiver.checkLastReceivedCall();
-                                    });
                                 }
                                 waitingForEvent = true;
                                 if (currentType != AUTH_TYPE_FLASH_CALL) {
@@ -5223,7 +5118,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         }
                         if (ok) {
                             if (currentType == AUTH_TYPE_FLASH_CALL) {
-                                AndroidUtilities.endIncomingCall();
                                 AndroidUtilities.setWaitingForCall(false);
                             }
                         }
@@ -5395,10 +5289,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 }
                 if (!pattern.equals("*")) {
                     catchedPhone = num;
-                    AndroidUtilities.endIncomingCall();
                 }
                 onNextPressed(num);
-                CallReceiver.clearLastCall();
             }
         }
 
@@ -9828,7 +9720,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 }
                 if (ok) {
                     if (currentType == AUTH_TYPE_FLASH_CALL) {
-                        AndroidUtilities.endIncomingCall();
                         AndroidUtilities.setWaitingForCall(false);
                     }
                 }

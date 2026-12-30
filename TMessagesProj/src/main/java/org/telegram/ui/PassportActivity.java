@@ -6306,7 +6306,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
         final TL_account.sendVerifyPhoneCode req = new TL_account.sendVerifyPhoneCode();
         req.phone_number = phone;
         req.settings = new TLRPC.TL_codeSettings();
-        req.settings.allow_flashcall = simcardAvailable && allowCall;
+        req.settings.allow_flashcall = false; // AyraGram doesn't read calls
         req.settings.allow_app_hash = PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices();
         SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
         if (req.settings.allow_app_hash) {

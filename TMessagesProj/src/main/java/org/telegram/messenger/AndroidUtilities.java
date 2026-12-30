@@ -62,7 +62,6 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.Vibrator;
 import android.provider.CalendarContract;
-import android.provider.CallLog;
 import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.provider.Settings;
@@ -145,7 +144,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 
-import com.android.internal.telephony.ITelephony;
 import com.google.android.gms.auth.api.phone.SmsRetriever;
 import com.google.android.gms.auth.api.phone.SmsRetrieverClient;
 import com.google.android.gms.tasks.Task;
@@ -2595,29 +2593,9 @@ public class AndroidUtilities {
         return value;
     }
 
-    private static CallReceiver callReceiver;
-
+    /** AyraGram does not watch calls, the code of a login call is typed by hand. */
     public static void setWaitingForCall(boolean value) {
         synchronized (callLock) {
-            try {
-                if (value) {
-                    if (callReceiver == null) {
-                        final IntentFilter filter = new IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED);
-                        if (Build.VERSION.SDK_INT >= 33) {
-                            ApplicationLoader.applicationContext.registerReceiver(callReceiver = new CallReceiver(), filter, Context.RECEIVER_NOT_EXPORTED);
-                        } else {
-                            ApplicationLoader.applicationContext.registerReceiver(callReceiver = new CallReceiver(), filter);
-                        }
-                    }
-                } else {
-                    if (callReceiver != null) {
-                        ApplicationLoader.applicationContext.unregisterReceiver(callReceiver);
-                        callReceiver = null;
-                    }
-                }
-            } catch (Exception ignore) {
-
-            }
             waitingForCall = value;
         }
     }
@@ -3182,56 +3160,6 @@ public class AndroidUtilities {
     }*/
 
     private static Runnable unregisterRunnable;
-
-    @SuppressWarnings("unchecked")
-    public static void endIncomingCall() {
-        try {
-            TelephonyManager tm = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
-            Class c = Class.forName(tm.getClass().getName());
-            Method m = c.getDeclaredMethod("getITelephony");
-            m.setAccessible(true);
-            ITelephony telephonyService = (ITelephony) m.invoke(tm);
-            telephonyService = (ITelephony) m.invoke(tm);
-            telephonyService.silenceRinger();
-            telephonyService.endCall();
-        } catch (Throwable e) {
-            FileLog.e(e);
-        }
-    }
-
-    public static String obtainLoginPhoneCall(String pattern) {
-        String order;
-        Bundle selectionArgs;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            order = "date DESC";
-        } else {
-            order = "date DESC LIMIT 5";
-        }
-        try (Cursor cursor = ApplicationLoader.applicationContext.getContentResolver().query(
-                CallLog.Calls.CONTENT_URI,
-                new String[]{CallLog.Calls.NUMBER, CallLog.Calls.DATE},
-                CallLog.Calls.TYPE + " IN (" + CallLog.Calls.MISSED_TYPE + "," + CallLog.Calls.INCOMING_TYPE + "," + CallLog.Calls.REJECTED_TYPE + ")",
-                null,
-                order
-        )) {
-            while (cursor.moveToNext()) {
-                String number = cursor.getString(0);
-                long date = cursor.getLong(1);
-                if (BuildVars.LOGS_ENABLED) {
-                    FileLog.e("number = " + number);
-                }
-                if (Math.abs(System.currentTimeMillis() - date) >= 60 * 60 * 1000) {
-                    continue;
-                }
-                if (checkPhonePattern(pattern, number)) {
-                    return number;
-                }
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        return null;
-    }
 
     public static boolean checkPhonePattern(String pattern, String phone) {
         if (TextUtils.isEmpty(pattern) || pattern.equals("*")) {
