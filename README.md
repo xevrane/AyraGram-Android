@@ -81,6 +81,8 @@ Looking for the computer version? Get [AyraGram for Windows](https://github.com/
 | Jump to any chat, setting or action from one box | – | ✅ |
 | Keep deleted and edited messages | – | ✅ |
 | Hide messages by word, or from one person | – | ✅ |
+| Folder tags, more pinned chats and tags in Saved Messages | Premium | ✅ on your phone |
+| Headings, lists and tables in messages | Premium | ✅ as neat text |
 | Picture of a message with Message Shot | – | ✅ |
 | Quiet hours without sounds and pop-ups | – | ✅ |
 | Hide the app from recordings and screenshots | – | ✅ |
@@ -116,6 +118,16 @@ everything is.
 - A warning before a reply gives you away
 - The same settings for all accounts, or separate ones
 
+### Local Premium
+
+- **Premium emoji** that people with AyraGram see too
+- **Headings, lists and tables** that arrive as neat normal text
+- More pinned chats and folders, and coloured **folder tags**
+- **Tags in Saved Messages**, and up to 200 more stickers
+- Colours, a star or an emoji for your own name, on your own screen
+
+It is not Telegram Premium, and it can't unlock what Telegram's servers check. Off by default.
+
 ### Chat Lock
 
 - A 4-digit PIN on single chats
@@ -147,6 +159,8 @@ Chat Lock hides chats in the app. It is not encryption.
 
 - A calm purple style in dark and light, with new start pages
 - Six cat app icons
+- Bubbles without tails, and three fonts for code
+- Hide the All Chats tab, or the counters on folders
 - Photo corners from square to circle
 - Animation speed from slowest to fastest, and buttons that give in when you press them
 
@@ -154,6 +168,8 @@ Chat Lock hides chats in the app. It is not encryption.
 <summary><b>More tools</b></summary>
 
 - **Message Shot** makes a picture of one message or of the screen
+- **Repeat** a message, and find all **messages from one person** in a group
+- **Your own message menu** with only what you use
 - **Quiet hours** without sounds and pop-ups. Calls still ring
 - **Hide the app from recordings** and screenshots
 - **Ask before sending** stickers, GIFs, voice messages and round videos
@@ -161,7 +177,7 @@ Chat Lock hides chats in the app. It is not encryption.
 - **Message details**, IDs, and the estimated age of an account
 - **Seconds** in message times
 - **Better link previews** for X, TikTok, Reddit and Instagram. Off by default
-- **Google translation** as a choice. Off by default
+- **Google or Yandex translation** as a choice. Off by default
 - **Backup** of your AyraGram settings as text
 
 </details>
@@ -181,14 +197,12 @@ Your chats are the same in both apps. AyraGram's own settings are separate.
 | Quiet hours, Message Shot, message details and IDs | ✅ | ✅ |
 | Hide the app from recordings | ✅ | ✅ |
 | Backup of your settings, and updates inside the app | ✅ | ✅ |
-| Local Premium | – | ✅ |
+| Local Premium | ✅ | ✅ |
+| Repeat a message, and messages from one person | ✅ | ✅ |
 | Two chats side by side | – | ✅ |
 | Organised Saved Messages | – | ✅ |
 | New voice and music player, viewer and call screens | – | ✅ |
 | Compact chat list, your own font and message width | – | ✅ |
-
-Local Premium shows the Premium star beside your name, only on your own screen. It is not
-Telegram Premium.
 
 ## Speed
 
@@ -208,7 +222,7 @@ while the phone charges.
 
 | Test | Result |
 | --- | --- |
-| 29 automatic feature tests: ghost mode, Chat Lock, Snooze, history, filters and backup | Passed |
+| 48 automatic feature tests: ghost mode, Local Premium, Chat Lock, Snooze, history, filters and backup | Passed |
 | Full update inside the app: login, chats and settings stay | Passed |
 | Damaged update file: it is deleted and not installed | Passed |
 | Everyday use on a real phone, with notifications | Passed |
@@ -223,7 +237,8 @@ part of this repository. After every change, GitHub also runs two checks:
 
 - AyraGram has **no server of its own** and adds no statistics or ads
 - Locks, snoozes, rules and kept messages stay on your phone
-- Ghost mode, message history and Google translation are off until you turn them on
+- AyraGram does **not ask to send SMS or to read your call log**
+- Ghost mode, message history and translation services are off until you turn them on
 - An update is only offered if the file is complete, and Android only installs it if it has
   AyraGram's signature
 
@@ -231,7 +246,7 @@ part of this repository. After every change, GitHub also runs two checks:
 | --- | --- |
 | Chat Lock is not encryption | It hides chats in the app, but not from someone who can copy the app's files |
 | Kept messages are not encrypted | They are in the private storage of the app |
-| Some features contact other services | GitHub for updates, and Google for notifications |
+| Some features contact other services | GitHub for updates, Google for notifications, and Apple for missing music covers |
 
 [PRIVACY.md](PRIVACY.md) lists what is stored and which services are contacted. Found a security
 problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).

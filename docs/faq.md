@@ -50,6 +50,17 @@ background. Some phones stop apps to save battery. A version you built yourself 
 Log out of that account in AyraGram and log in again. That removes its locks. Have another device
 with Telegram ready, because you need a new login code.
 
+### Does Local Premium give me Telegram Premium?
+
+No. It gives you the Premium features that a phone can do by itself, and most of them only you can
+see. Telegram's servers still treat you as a normal account. See the
+[list of features](features.md#local-premium).
+
+### Why do I have to type the code when Telegram calls me?
+
+AyraGram can't see your calls, so that it doesn't need access to your call log. Tap **Get the code
+another way** if the call doesn't arrive.
+
 ### Do my locks, snoozes and settings appear on my computer?
 
 No. They stay on the phone where you set them. You can move your settings to another phone with
