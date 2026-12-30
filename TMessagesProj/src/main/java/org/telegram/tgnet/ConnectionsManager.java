@@ -421,7 +421,7 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
-        final boolean translateElsewhere = object instanceof TLRPC.TL_messages_translateText && com.ayragram.AyraConfig.googleTranslate.get() && ((TLRPC.TL_messages_translateText) object).peer != null;
+        final boolean translateElsewhere = object instanceof TLRPC.TL_messages_translateText && (com.ayragram.AyraConfig.googleTranslate.get() || com.ayragram.AyraPremium.on(currentAccount)) && ((TLRPC.TL_messages_translateText) object).peer != null;
         if (translateElsewhere || com.ayragram.AyraGhost.blocks(currentAccount, object)) {
             final TLRPC.TL_error blocked = new TLRPC.TL_error();
             blocked.code = 400;
@@ -434,12 +434,24 @@ public class ConnectionsManager extends BaseController {
             }
             return;
         }
+        final TLObject own = com.ayragram.AyraPremium.answer(currentAccount, object);
+        if (own != null) {
+            if (onComplete != null) {
+                onComplete.run(own, null);
+            } else if (onCompleteTimestamp != null) {
+                onCompleteTimestamp.run(own, null, 0);
+            } else if (own instanceof TLRPC.Updates) {
+                AccountInstance.getInstance(currentAccount).getMessagesController().processUpdates((TLRPC.Updates) own, false);
+            }
+            return;
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
         try {
-            NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
-            object.serializeToStream(buffer);
+            final TLObject wire = com.ayragram.AyraPremium.outgoing(currentAccount, object);
+            NativeByteBuffer buffer = new NativeByteBuffer(wire.getObjectSize());
+            wire.serializeToStream(buffer);
             object.freeResources();
 
             long startRequestTime = 0;
@@ -459,7 +471,7 @@ public class ConnectionsManager extends BaseController {
                         responseSize = buff.limit();
                         int magic = buff.readInt32(true);
                         try {
-                            resp = object.deserializeResponse(buff, magic, true);
+                            resp = wire.deserializeResponse(buff, magic, true);
                         } catch (Exception e2) {
                             if (BuildVars.DEBUG_PRIVATE_VERSION) {
                                 throw e2;
@@ -489,6 +501,7 @@ public class ConnectionsManager extends BaseController {
                         sendRequest(object, onComplete, onCompleteTimestamp, onQuickAck, onWriteToSocket, flags, datacenterId, connectionType, immediate);
                         return;
                     }
+                    resp = com.ayragram.AyraPremium.incoming(currentAccount, object, resp);
                     if (resp != null) {
                         resp.networkType = networkType;
                     }

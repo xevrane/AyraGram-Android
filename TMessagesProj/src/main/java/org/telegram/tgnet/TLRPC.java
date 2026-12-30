@@ -32772,7 +32772,7 @@ public class TLRPC {
         public String language;
 
         public static MessageEntity TLdeserialize(InputSerializedData stream, int constructor, boolean exception) {
-            return TLdeserialize(MessageEntity.class, fromConstructor(constructor), stream, constructor, exception);
+            return com.ayragram.AyraPremium.linkToEmoji(TLdeserialize(MessageEntity.class, fromConstructor(constructor), stream, constructor, exception));
         }
 
         private static MessageEntity fromConstructor(int constructor) {

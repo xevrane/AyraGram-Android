@@ -34,7 +34,7 @@ import java.util.List;
 /** AyraGram Preferences and the pages inside it. */
 public final class AyraSettingsActivity extends UniversalFragment {
 
-    public static final int MAIN = 0, GHOST = 1, FEATURES = 2, FILTERS = 3, CHATS = 4, LOOK = 5;
+    public static final int MAIN = 0, GHOST = 1, FEATURES = 2, FILTERS = 3, CHATS = 4, LOOK = 5, PREMIUM = 6;
 
     private final int page;
     private final HashMap<Integer, Runnable> taps = new HashMap<>();
@@ -55,6 +55,7 @@ public final class AyraSettingsActivity extends UniversalFragment {
             case FILTERS: return "Message filters";
             case CHATS: return "Chats";
             case LOOK: return "Look and motion";
+            case PREMIUM: return "Local Premium";
             default: return "AyraGram Preferences";
         }
     }
@@ -137,6 +138,7 @@ public final class AyraSettingsActivity extends UniversalFragment {
             case FILTERS: filters(); break;
             case CHATS: chats(); break;
             case LOOK: look(); break;
+            case PREMIUM: premium(); break;
             default: main();
         }
     }
@@ -147,6 +149,7 @@ public final class AyraSettingsActivity extends UniversalFragment {
         if (cat == null) cat = new AyraCat(getContext());
         items.add(UItem.asCustom(9003, cat, 140));
         link(IconBackgroundColors.PURPLE, R.drawable.ghost, "Ghost mode", "Now: " + AyraGhost.modeName(currentAccount), GHOST);
+        link(IconBackgroundColors.BLUE_DEEP, R.drawable.settings_premium, "Local Premium", AyraConfig.localPremium.get() ? "On" : "Off", PREMIUM);
         link(IconBackgroundColors.BLUE, R.drawable.settings_features, "Features", "Quick jump, Catch me up, Snooze, history", FEATURES);
         link(IconBackgroundColors.RED, R.drawable.msg_block, "Message filters", "Hide words, shadow ban", FILTERS);
         link(IconBackgroundColors.ORANGE, R.drawable.settings_chat, "Chats", "Ads, stories, reactions, confirmations", CHATS);
@@ -170,14 +173,14 @@ public final class AyraSettingsActivity extends UniversalFragment {
         header("Backup");
         button(R.drawable.msg_copy, "Copy my settings", null, this::copyBackup);
         button(R.drawable.msg_download, "Load settings", null, () -> AyraMenu.input(this, "Load settings", "Paste the text you copied before:", "", this::loadBackup));
-        note("The text has your AyraGram settings, filters and the IDs of chats with their own ghost rule. It has no messages, accounts or PIN.");
+        note("The text has your AyraGram settings and filters, your Local Premium folders, pins and tags, and the IDs of chats with their own ghost rule. It has no messages, logins or PIN.");
         header("Updates");
         final BetaUpdate update = AyraUpdater.get();
         button(R.drawable.msg_retry, AyraUpdater.isDownloading() ? "Stop the download" : "Check for updates", update == null ? null : AyraUpdater.isDownloading() ? (int) (AyraUpdater.progress() * 100) + "%" : AyraUpdater.file() != null ? "Ready to install" : "Version " + update.version + " (" + update.versionCode + ")", () -> {
             if (AyraUpdater.isDownloading()) AyraUpdater.cancel();
             else AyraUpdater.check(getParentActivity(), true, null);
         });
-        check("Check by itself", "A few times a day, while you use the app", AyraConfig.autoUpdate);
+        check("Check by itself", "Every hour, while you use the app", AyraConfig.autoUpdate);
         note("Updates come from the AyraGram page on GitHub. GitHub sees your IP address, but not your Telegram account. Nothing is installed without your OK.");
         header("About");
         button(R.drawable.msg_link2, "Source code", null, () -> Browser.openUrl(getParentActivity(), "https://github.com/xevrane/AyraGram-Android"));
@@ -255,6 +258,34 @@ public final class AyraSettingsActivity extends UniversalFragment {
         final UItem item = tap((locked ? UItem.asButtonCheck(0, title, "Locked") : UItem.asCheck(0, title)).setChecked((AyraGhost.baseMask(currentAccount) & what) != 0),
             () -> AyraGhost.toggleSwitch(currentAccount, what));
         holds.put(item.id, () -> AyraGhost.toggleLock(currentAccount, what));
+    }
+
+    private void premium() {
+        check("Local Premium", "Premium features that your phone can do by itself", AyraConfig.localPremium, () -> {
+            AyraPremium.switched();
+            update();
+        });
+        note(getUserConfig().isPremium() ? "This account already has Telegram Premium, so nothing changes for it." : "This is not Telegram Premium. Telegram still sees a normal account, and other people don't see a star.");
+        header("Others see it too");
+        about("Premium emoji", "People with AyraGram see the emoji. Others see a normal emoji with a link");
+        about("Text formatting", "Headings, lists and tables arrive as neat normal text");
+        note(null);
+        header("Only on this phone");
+        about("More pinned chats", "Past Telegram's limit, as many as you like");
+        about("More folders", "Up to 20, with up to 200 chats in each new one");
+        about("Folder tags", "Coloured labels in the chat list");
+        about("Tags in Saved Messages", "Tag messages and find them again");
+        about("Stickers", "Up to 200 more favourite and recent ones");
+        about("Your name and profile", "Colours, a star or an emoji next to your name. Only you see them");
+        about("App icons and 5 accounts", null);
+        note("Log out or delete the app and these are gone. \"Copy my settings\" keeps all but the stickers.");
+        header("With a service");
+        about("Translate whole chats", "The text is sent to Google");
+        note("Not possible without real Premium, because Telegram's servers decide: bigger files, faster downloads, longer messages, more reactions, Premium stickers and turning voice into text on the server.");
+    }
+
+    private void about(String title, String text) {
+        items.add(text == null ? UItem.asButton(0, title) : SettingsActivity.SettingCell.Factory.of(0, 0, 0, 0, title, text));
     }
 
     private void features() {
@@ -375,7 +406,7 @@ public final class AyraSettingsActivity extends UniversalFragment {
     private void copyBackup() {
         try {
             AndroidUtilities.addToClipboard(new JSONObject().put("app", "AyraGram").put("settings", AyraConfig.toJson())
-                .put("ghost", AyraGhost.toJson(currentAccount)).put("filters", AyraFilters.export()).toString());
+                .put("ghost", AyraGhost.toJson(currentAccount)).put("filters", AyraFilters.export()).put("premium", AyraPremium.toJson(currentAccount)).toString());
             AyraMenu.toast(this, "Copied. Keep the text in a safe place");
         } catch (Exception e) {
             FileLog.e(e);
@@ -387,6 +418,8 @@ public final class AyraSettingsActivity extends UniversalFragment {
             final JSONObject o = new JSONObject(text);
             if (!"AyraGram".equals(o.optString("app"))) throw new IllegalArgumentException("not a backup");
             AyraConfig.fromJson(o.getJSONObject("settings"));
+            if (o.has("premium")) AyraPremium.fromJson(currentAccount, o.getJSONObject("premium"));
+            AyraPremium.switched();
             if (o.has("ghost")) AyraGhost.fromJson(currentAccount, o.getJSONObject("ghost"));
             AyraFilters.importFrom(o.optString("filters", "[]"));
             applyStreamer(getParentActivity());

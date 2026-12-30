@@ -22,6 +22,9 @@ public final class AyraConfig {
     public static final Flag waiting = flag("waiting", true);
     public static final Flag snooze = flag("snooze", true);
 
+    // Premium features that the phone does alone
+    public static final Flag localPremium = flag("localPremium", false);
+
     // Ghost mode
     public static final Flag ghostShared = flag("ghostShared", true);
     public static final Flag ghostReadOnReply = flag("ghostReadOnReply", true);
@@ -114,6 +117,7 @@ public final class AyraConfig {
         AyraSnooze.loggedOut(userId);
         AyraLock.loggedOut(userId);
         AyraHistory.loggedOut(userId);
+        AyraPremium.loggedOut(userId);
     }
 
     static JSONObject toJson() throws Exception {

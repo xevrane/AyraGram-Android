@@ -43,7 +43,7 @@ import java.util.regex.Pattern;
  */
 public final class AyraUpdater {
 
-    private static final long CHECK_EVERY = 6 * 3600_000L, REMIND_EVERY = 24 * 3600_000L;
+    private static final long CHECK_EVERY = 3600_000L, REMIND_EVERY = 24 * 3600_000L;
     private static final Pattern NAME = Pattern.compile("AyraGram-(\\d+(?:\\.\\d+)*)-(\\d{1,9})-(\\w+)\\.apk");
 
     private static boolean loaded, checking, downloading, waitsForPermission;

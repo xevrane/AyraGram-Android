@@ -652,7 +652,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
                     name = Emoji.replaceEmoji(name, nameTextView.getPaint().getFontMetricsInt(), false);
                 } catch (Exception ignore) {}
             }
-            nameTextView.setText(name);
+            nameTextView.setText(com.ayragram.AyraOwner.mark(name, currentUser, nameTextView));
         } else {
             if (currentUser != null) {
                 lastName = newName == null ? UserObject.getUserName(currentUser) : AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(newName));
@@ -670,7 +670,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
                     name = Emoji.replaceEmoji(name, nameTextView.getPaint().getFontMetricsInt(), false);
                 } catch (Exception ignore) {}
             }
-            nameTextView.setText(name);
+            nameTextView.setText(com.ayragram.AyraOwner.mark(name, currentUser, nameTextView));
         }
         long botVerificationIcon = 0;
         if (currentUser != null) {

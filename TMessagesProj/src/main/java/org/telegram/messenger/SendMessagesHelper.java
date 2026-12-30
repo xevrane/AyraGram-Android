@@ -2076,10 +2076,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         sendSticker(document, query, peer, caption, videoEditedInfo, replyToMsg, replyToTopMsg, storyItem, quote, sendAnimationData, notify, scheduleDate, scheduleRepeatPeriod, updateStickersOrder, parentObject, sendMessageChatArguments, stars, monoForumPeerId, suggestionParams, false);
     }
 
-    public void sendSticker(TLRPC.Document document, String query, long peer, CharSequence caption, VideoEditedInfo videoEditedInfo, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, MessageObject.SendAnimationData sendAnimationData, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean updateStickersOrder, Object parentObject, SendMessageChatArguments sendMessageChatArguments, long stars, long monoForumPeerId, MessageSuggestionParams suggestionParams, boolean invertMedia) {
+    public void sendSticker(TLRPC.Document document, String query, long peer, CharSequence caption, VideoEditedInfo videoEditedInfo, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, MessageObject.SendAnimationData sendAnimationData, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean updateStickersOrder, Object givenParentObject, SendMessageChatArguments sendMessageChatArguments, long stars, long monoForumPeerId, MessageSuggestionParams suggestionParams, boolean invertMedia) {
         if (document == null) {
             return;
         }
+        final Object parentObject = com.ayragram.AyraPremium.stickerSource(currentAccount, givenParentObject, document);
         if (DialogObject.isEncryptedDialog(peer)) {
             int encryptedId = DialogObject.getEncryptedChatId(peer);
             TLRPC.EncryptedChat encryptedChat = getMessagesController().getEncryptedChat(encryptedId);
@@ -3640,6 +3641,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messageObject == null || rich == null || messageObject.messageOwner == null) {
             return 0;
         }
+        if (!onlyCheckbox && com.ayragram.AyraPremium.sendsPlain(currentAccount)) {
+            final CharSequence[] text = new CharSequence[]{org.telegram.ui.iv.RichMessageConvert.toCharSequence(rich)};
+            final ArrayList<TLRPC.MessageEntity> entities = getMediaDataController().getEntities(text, true);
+            return editMessage(messageObject, text[0].toString(), true, fragment, entities, messageObject.scheduled ? messageObject.messageOwner.date : 0, 0);
+        }
         if (messageObject.isEditing() && messageObject.messageOwner.reqId != 0) {
             getConnectionsManager().cancelRequest(messageObject.messageOwner.reqId, true);
             messageObject.messageOwner.reqId = 0;
@@ -4002,6 +4008,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messageObject == null || parentFragment == null) {
             return;
         }
+        com.ayragram.AyraPremium.noteTopic(currentAccount, messageObject.messageOwner);
         TLRPC.TL_messages_sendReaction req = new TLRPC.TL_messages_sendReaction();
         if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
             req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
@@ -9828,8 +9835,43 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             clearRichTextParentsInBlock(b, seen);
         }
 
+        if (com.ayragram.AyraPremium.sendsPlain(accountInstance.getCurrentAccount())) {
+            final int account = accountInstance.getCurrentAccount();
+            boolean first = true;
+            for (CharSequence part : com.ayragram.AyraPremium.plainParts(account, rich)) {
+                final CharSequence[] text = new CharSequence[]{part};
+                final ArrayList<TLRPC.MessageEntity> entities = accountInstance.getMediaDataController().getEntities(text, true);
+                if (TextUtils.isEmpty(text[0])) continue;
+                ayraSend(accountInstance, SendMessageParams.of(text[0].toString(), dialogId, first ? replyToMsg : null, replyToTopMsg, null, true, entities, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false),
+                    first ? quote : null, sendMessageChatArguments, first ? effectId : 0, monoForumPeerId, payStars);
+                first = false;
+            }
+            for (TLRPC.Photo photo : rich.photos) {
+                if (!(photo instanceof TLRPC.TL_photo)) continue;
+                ayraSend(accountInstance, SendMessageParams.of((TLRPC.TL_photo) photo, null, dialogId, first ? replyToMsg : null, replyToTopMsg, null, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, 0, null, false),
+                    first ? quote : null, sendMessageChatArguments, 0, monoForumPeerId, payStars);
+                first = false;
+            }
+            for (TLRPC.Document document : rich.documents) {
+                if (!(document instanceof TLRPC.TL_document)) continue;
+                ayraSend(accountInstance, SendMessageParams.of((TLRPC.TL_document) document, null, null, dialogId, first ? replyToMsg : null, replyToTopMsg, null, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, 0, null, null, false),
+                    first ? quote : null, sendMessageChatArguments, 0, monoForumPeerId, payStars);
+                first = false;
+            }
+            return;
+        }
+
         SendMessageParams params = SendMessageParams.ofRichMessage(rich, dialogId, replyToMsg, replyToTopMsg, null, null, notify, scheduleDate, scheduleRepeatPeriod);
         params.richMessageInputUsers = users;
+        params.replyQuote = quote;
+        params.sendMessageChatArguments = sendMessageChatArguments;
+        params.effect_id = effectId;
+        params.monoForumPeer = monoForumPeerId;
+        params.payStars = payStars;
+        accountInstance.getSendMessagesHelper().sendMessage(params);
+    }
+
+    private static void ayraSend(AccountInstance accountInstance, SendMessageParams params, ChatActivity.ReplyQuote quote, SendMessageChatArguments sendMessageChatArguments, long effectId, long monoForumPeerId, long payStars) {
         params.replyQuote = quote;
         params.sendMessageChatArguments = sendMessageChatArguments;
         params.effect_id = effectId;

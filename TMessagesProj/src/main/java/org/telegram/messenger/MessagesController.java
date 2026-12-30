@@ -714,7 +714,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public void lockFiltersInternal() {
         boolean changed = false;
-        if (!getUserConfig().isPremium() && dialogFilters.size() - 1 > config.dialogFiltersLimitDefault.get()) {
+        if (!getUserConfig().isPremiumHere() && dialogFilters.size() - 1 > config.dialogFiltersLimitDefault.get()) {
             int n = dialogFilters.size() - 1 - config.dialogFiltersLimitDefault.get();
             ArrayList<DialogFilter> filtersSortedById = new ArrayList<>(dialogFilters);
             Collections.reverse(filtersSortedById);
@@ -762,7 +762,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isPremiumUser(TLRPC.User currentUser) {
-        return currentUser != null && currentUser.premium && !isSupportUser(currentUser);
+        return currentUser != null && (currentUser.premium || currentUser.id == getUserConfig().getClientUserId() && getUserConfig().isPremiumHere()) && !isSupportUser(currentUser);
     }
 
     public boolean didPressTranscribeButtonEnough() {
@@ -1505,6 +1505,8 @@ public class MessagesController extends BaseController implements NotificationCe
                 return 0;
             }
         }
+        final int ayraPins = com.ayragram.AyraPremium.comparePins(currentAccount, dialog1.id, dialog2.id);
+        if (ayraPins != 0) return ayraPins;
         MediaDataController mediaDataController = getMediaDataController();
         long date1 = com.ayragram.AyraSnooze.date(currentAccount, dialog1.id, DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0)));
         long date2 = com.ayragram.AyraSnooze.date(currentAccount, dialog2.id, DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0)));
@@ -4796,6 +4798,9 @@ public class MessagesController extends BaseController implements NotificationCe
             return false;
         }
         fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
+        if (user.id == getUserConfig().getClientUserId()) {
+            com.ayragram.AyraPremium.decorate(currentAccount, user);
+        }
         TLRPC.User oldUser = users.get(user.id);
         if (oldUser == user && !force) {
             return false;
@@ -22094,7 +22099,7 @@ public class MessagesController extends BaseController implements NotificationCe
     public boolean richEditorAllowed() {
         switch (config.richMessagePosting.get()) {
             case "premium":
-                return getUserConfig().isPremium();
+                return getUserConfig().isPremiumHere();
             case "enabled":
                 return true;
             default:
@@ -22129,7 +22134,7 @@ public class MessagesController extends BaseController implements NotificationCe
         if (v == null) return false;
         switch (v) {
             case "premium":
-                return getUserConfig().isPremium();
+                return getUserConfig().isPremiumHere();
             case "enabled":
                 return true;
             default:
@@ -22253,6 +22258,9 @@ public class MessagesController extends BaseController implements NotificationCe
     private LongSparseArray<TLRPC.TL_messages_savedReactionsTags> reactionTags;
 
     public boolean processDeletedReactionTags(TLRPC.Message message) {
+        if (message != null && DialogObject.getPeerDialogId(message.peer_id) == getUserConfig().getClientUserId()) {
+            com.ayragram.AyraPremium.forget(currentAccount, message.id);
+        }
         if (message == null || DialogObject.getPeerDialogId(message.peer_id) != getUserConfig().getClientUserId() || message.reactions == null || !message.reactions.reactions_as_tags || message.reactions.results == null) {
             return false;
         }

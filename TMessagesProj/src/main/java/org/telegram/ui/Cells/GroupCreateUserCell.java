@@ -455,7 +455,7 @@ public class GroupCreateUserCell extends FrameLayout implements Theme.Colorable 
                     nameTextView.setText(currentName, true);
                 } else {
                     lastName = newName == null ? UserObject.getUserName(currentUser) : newName;
-                    nameTextView.setText(lastName);
+                    nameTextView.setText(com.ayragram.AyraOwner.mark(lastName, currentUser, nameTextView));
                 }
 
                 if (currentStatus == null) {
