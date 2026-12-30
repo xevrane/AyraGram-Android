@@ -15646,7 +15646,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
                 return LocaleController.formatPmEditedDate(editDate);
             }
-            return getString(R.string.EditedMessage) + " " + ayraClock(message);
+            return (com.ayragram.AyraConfig.iconMarks.get() ? "\u270E" : getString(R.string.EditedMessage)) + " " + ayraClock(message);
         } else if (current.isSaved && current.messageOwner.fwd_from != null && (current.messageOwner.fwd_from.date != 0 || current.messageOwner.fwd_from.saved_date != 0)
                 // A widget keeps its time alone in Saved Messages: the pill over its corner stays short.
                 && !(MessageObject.getMedia(current.messageOwner) instanceof TLRPC.TL_messageMediaWidget)) {
@@ -15732,7 +15732,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
         timeString = timeString(currentMessageObject, messageObject, edited, currentMessagesGroup != null ? currentMessagesGroup.getMaxEditDate() : messageObject.messageOwner.edit_date);
         if (com.ayragram.AyraHistory.isDeleted(currentAccount, messageObject)) {
-            timeString = "deleted " + timeString;
+            timeString = (com.ayragram.AyraConfig.iconMarks.get() ? "\u2715 " : "deleted ") + timeString;
         }
         if (currentMessageObject.messageOwner.video_processing_pending) {
             timeString = formatString(R.string.ScheduledTimeApprox, timeString);

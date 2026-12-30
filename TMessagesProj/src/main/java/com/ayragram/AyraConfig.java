@@ -57,7 +57,16 @@ public final class AyraConfig {
     public static final Flag hideGroupReactions = flag("hideGroupReactions", false);
     public static final Flag hidePrivateReactions = flag("hidePrivateReactions", false);
 
+    public static final Flag yandexTranslate = flag("yandexTranslate", false);
+    public static final Flag onlyAdded = flag("onlyAdded", false);
+    public static final Flag noCovers = flag("noCovers", false);
+
     // Look and motion
+    public static final Flag hideAllChats = flag("hideAllChats", false);
+    public static final Flag hideTabCounters = flag("hideTabCounters", false);
+    public static final Flag noTail = flag("noTail", false);
+    public static final Flag iconMarks = flag("iconMarks", false);
+    public static final Num codeFont = num("codeFont", 0);
     public static final Num avatarCorners = num("avatarCorners", 100); // percent, 100 is a circle
     public static final Num motion = num("motion", 2); // from slow to fast, 2 is normal
     public static final Flag softPress = flag("softPress", true);

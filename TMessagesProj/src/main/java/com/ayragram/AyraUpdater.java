@@ -137,9 +137,17 @@ public final class AyraUpdater {
 
     // ---- Check
 
+    private static final Runnable again = () -> {
+        final Activity open = org.telegram.ui.LaunchActivity.instance;
+        if (open != null && !ApplicationLoader.mainInterfacePaused) check(open, false, null);
+    };
+
     /** force: the user asked for it, so they always get an answer. */
     public static void check(Activity activity, boolean force, Browser.Progress wait) {
         load();
+        // look again while the app stays open
+        AndroidUtilities.cancelRunOnUIThread(again);
+        AndroidUtilities.runOnUIThread(again, CHECK_EVERY + 60_000);
         if (!force && waitsForPermission && mayInstall()) { // back from Android's settings
             install(activity);
             return;

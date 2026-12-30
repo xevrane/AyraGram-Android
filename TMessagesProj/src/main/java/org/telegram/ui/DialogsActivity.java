@@ -3597,7 +3597,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
                 @Override
                 public int getTabCounter(int tabId) {
-                    if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
+                    if (initialDialogsType == DIALOGS_TYPE_FORWARD || com.ayragram.AyraConfig.hideTabCounters.get()) {
                         return 0;
                     }
                     if (tabId == filterTabsView.getDefaultTabId()) {
@@ -6828,6 +6828,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 filterTabsView.removeTabs();
                 for (int a = 0, N = filters.size(); a < N; a++) {
                     if (filters.get(a).isDefault()) {
+                        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && com.ayragram.AyraConfig.hideAllChats.get()) continue;
                         filterTabsView.addTab(a, 0, LocaleController.getString(R.string.FilterAllChats), null, false, true, filters.get(a).locked);
                     } else {
                         final MessagesController.DialogFilter filter = filters.get(a);
@@ -6858,6 +6859,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
                 filterTabsView.finishAddingTabs(animatedUpdateItems);
                 if (updateCurrentTab) {
+                    switchToCurrentSelectedMode(false);
+                }
+                if (filterTabsView.getDefaultTabId() == -1 && !filterTabsView.hasTab(viewPages[0].selectedType)) {
+                    // All Chats is hidden: start in the first folder
+                    filterTabsView.resetTabId();
+                    filterTabsView.selectTabWithStableId(filterTabsView.getStableId(0));
+                    viewPages[0].selectedType = filterTabsView.getFirstTabId();
                     switchToCurrentSelectedMode(false);
                 }
                 if (filterTabsView.isLocked(filterTabsView.getCurrentTabId())) {

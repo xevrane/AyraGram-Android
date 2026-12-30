@@ -1766,10 +1766,12 @@ public class MediaDataController extends BaseController {
     }
 
     public ArrayList<TLRPC.StickerSetCovered> getFeaturedStickerSets() {
+        if (com.ayragram.AyraConfig.onlyAdded.get()) return new ArrayList<>();
         return featuredStickerSets[0];
     }
 
     public ArrayList<TLRPC.StickerSetCovered> getFeaturedEmojiSets() {
+        if (com.ayragram.AyraConfig.onlyAdded.get()) return new ArrayList<>();
         return featuredStickerSets[1];
     }
 

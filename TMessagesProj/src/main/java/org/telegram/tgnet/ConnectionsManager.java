@@ -421,7 +421,7 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
-        final boolean translateElsewhere = object instanceof TLRPC.TL_messages_translateText && (com.ayragram.AyraConfig.googleTranslate.get() || com.ayragram.AyraPremium.on(currentAccount)) && ((TLRPC.TL_messages_translateText) object).peer != null;
+        final boolean translateElsewhere = object instanceof TLRPC.TL_messages_translateText && (com.ayragram.AyraConfig.googleTranslate.get() || com.ayragram.AyraTranslate.yandex() || com.ayragram.AyraPremium.on(currentAccount)) && ((TLRPC.TL_messages_translateText) object).peer != null;
         if (translateElsewhere || com.ayragram.AyraGhost.blocks(currentAccount, object)) {
             final TLRPC.TL_error blocked = new TLRPC.TL_error();
             blocked.code = 400;

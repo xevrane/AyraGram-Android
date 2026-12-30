@@ -9888,6 +9888,18 @@ public class ChatActivity extends BaseFragment implements
 
     }
 
+    /** Finds what this person or channel wrote here. */
+    public void ayraMessagesFrom(long from) {
+        final TLRPC.User user = from > 0 ? getMessagesController().getUser(from) : null;
+        final TLRPC.Chat chat = from < 0 ? getMessagesController().getChat(-from) : null;
+        if (user == null && chat == null) return;
+        openSearchWithText("");
+        if (searchUserButton != null) {
+            searchUserButton.callOnClick();
+        }
+        searchUserMessages(user, chat);
+    }
+
     private void checkInstantSearch() {
         final long searchFromUserId = getArguments().getInt("search_from_user_id", 0);
         if (searchFromUserId != 0) {

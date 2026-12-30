@@ -87,7 +87,9 @@ public class FilterTabsView extends FrameLayout {
     }
 
     public int getStableId(int selectedType) {
-        return positionToStableId.get(selectedType, -1);
+        // without All Chats the places don't match the ids
+        final int position = findDefaultTab() == null ? idToPosition.get(selectedType, selectedType) : selectedType;
+        return positionToStableId.get(position, -1);
     }
 
     public boolean selectTabWithStableId(int stableId) {
