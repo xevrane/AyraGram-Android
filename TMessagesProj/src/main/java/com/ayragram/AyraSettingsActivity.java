@@ -401,7 +401,10 @@ public final class AyraSettingsActivity extends UniversalFragment {
         check("No bubble tails", null, AyraConfig.noTail);
         note(null);
         header("Font of code");
-        final UItem code = UItem.asSlideView(AyraLook.CODE_FONTS, AyraConfig.codeFont.get(), AyraConfig.codeFont::set);
+        final UItem code = UItem.asSlideView(AyraLook.CODE_FONTS, AyraConfig.codeFont.get(), i -> {
+            AyraConfig.codeFont.set(i);
+            AyraLook.useCodeFont();
+        });
         code.id = 9004;
         items.add(code);
         note("Reopen a chat to see it there.");

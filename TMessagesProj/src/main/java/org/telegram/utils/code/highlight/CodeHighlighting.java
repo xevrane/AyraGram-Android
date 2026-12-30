@@ -89,7 +89,7 @@ public class CodeHighlighting {
             if (style != null) {
                 style.applyStyle(p);
             } else {
-                p.setTypeface(Typeface.MONOSPACE);
+                p.setTypeface(com.ayragram.AyraLook.mono());
                 p.setUnderlineText(false);
             }
         }
@@ -229,12 +229,18 @@ public class CodeHighlighting {
     }
 
     private static final class SyntaxFontSpan extends MetricAffectingSpan {
-        private static final Typeface[] FONTS = {
-            Typeface.MONOSPACE,
-            Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            Typeface.create(Typeface.MONOSPACE, Typeface.ITALIC),
-            Typeface.create(Typeface.MONOSPACE, Typeface.BOLD_ITALIC)
-        };
+        private static final Typeface[] FONTS = new Typeface[4];
+        private static Typeface fontsOf;
+
+        private static synchronized Typeface font(int style) {
+            final Typeface mono = com.ayragram.AyraLook.mono();
+            if (fontsOf != mono) {
+                fontsOf = mono;
+                for (int i = 0; i < FONTS.length; i++) FONTS[i] = i == 0 ? mono : Typeface.create(mono, i);
+            }
+            return FONTS[style];
+        }
+
         private final int style;
         private final int flags;
 
@@ -252,7 +258,7 @@ public class CodeHighlighting {
 
         @Override
         public void updateMeasureState(TextPaint paint) {
-            paint.setTypeface(FONTS[style]);
+            paint.setTypeface(font(style));
         }
     }
 
