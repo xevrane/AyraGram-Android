@@ -23,7 +23,7 @@ Your messages, calls and files go through Telegram, as in any Telegram app.
 
 | Service | When | What it gets | How to avoid it |
 | --- | --- | --- | --- |
-| GitHub | Up to once an hour while you use the app | A question for the newest version | Turn off **Check by itself** under **Updates** |
+| GitHub | Up to every 10 minutes while you use the app | A question for the newest version | Turn off **Check by itself** under **Updates** |
 | Google Firebase | A notification arrives | Notifications that Telegram sends to your phone | Use a phone without Google services |
 | Google Translate | You turn on **Translate with Google** and translate | The text to translate | Leave it off, which is the default |
 | Yandex Translate | You turn on **Translate with Yandex** and translate | The text to translate | Leave it off, which is the default |

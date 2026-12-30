@@ -182,7 +182,7 @@ public final class AyraSettingsActivity extends UniversalFragment {
             if (AyraUpdater.isDownloading()) AyraUpdater.cancel();
             else AyraUpdater.check(getParentActivity(), true, null);
         });
-        check("Check by itself", "Every hour, while you use the app", AyraConfig.autoUpdate);
+        check("Check by itself", "Every 10 minutes, while you use the app", AyraConfig.autoUpdate);
         note("Updates come from the AyraGram page on GitHub. GitHub sees your IP address, but not your Telegram account. Nothing is installed without your OK.");
         header("About");
         button(R.drawable.msg_link2, "Source code", null, () -> Browser.openUrl(getParentActivity(), "https://github.com/xevrane/AyraGram-Android"));

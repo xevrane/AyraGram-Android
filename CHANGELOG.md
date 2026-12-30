@@ -19,7 +19,7 @@ The number in brackets is the build. It goes up with every release.
 
 - AyraGram no longer asks for permission to send SMS or to read your call log. When you log in with
   a call, you type the code yourself, and there is a button to get the code another way
-- AyraGram looks for updates every hour, also while it stays open
+- AyraGram looks for updates every 10 minutes, also while it stays open
 - The cat is the icon of AyraGram Preferences
 
 ## 13.4.6 (7422) – December 2026

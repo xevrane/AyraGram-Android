@@ -124,5 +124,5 @@ These are on the first page of **AyraGram Preferences**.
 - **Hide the app from recordings** and screenshots
 - **Quiet hours** without sounds and pop-ups. Calls still ring
 - **Copy my settings** and **Load settings**. The text has no messages, accounts or PIN
-- **Check for updates**. AyraGram also looks every hour while you use it. Nothing is installed
+- **Check for updates**. AyraGram also looks every 10 minutes while you use it. Nothing is installed
   without your OK
