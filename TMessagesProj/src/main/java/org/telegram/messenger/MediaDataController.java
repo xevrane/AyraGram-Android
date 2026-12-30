@@ -963,6 +963,7 @@ public class MediaDataController extends BaseController {
         if (type == TYPE_GREETINGS || !MessageObject.isStickerDocument(document) && !MessageObject.isAnimatedStickerDocument(document, true)) {
             return;
         }
+        com.ayragram.AyraPremium.keepSticker(currentAccount, type, document, remove, recentStickers[type]);
         boolean found = false;
         for (int a = 0; a < recentStickers[type].size(); a++) {
             TLRPC.Document image = recentStickers[type].get(a);
@@ -983,7 +984,7 @@ public class MediaDataController extends BaseController {
             if (remove) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, StickerSetBulletinLayout.TYPE_REMOVED_FROM_FAVORITES);
             } else {
-                boolean replace = recentStickers[type].size() > getMessagesController().maxFaveStickersCount;
+                boolean replace = recentStickers[type].size() > com.ayragram.AyraPremium.stickerLimit(currentAccount, type, getMessagesController().maxFaveStickersCount);
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, replace ? StickerSetBulletinLayout.TYPE_REPLACED_TO_FAVORITES : StickerSetBulletinLayout.TYPE_ADDED_TO_FAVORITES);
             }
             TLRPC.TL_messages_faveSticker req = new TLRPC.TL_messages_faveSticker();
@@ -1002,7 +1003,7 @@ public class MediaDataController extends BaseController {
                     AndroidUtilities.runOnUIThread(() -> getMediaDataController().loadRecents(MediaDataController.TYPE_FAVE, false, false, true));
                 }
             });
-            maxCount = getMessagesController().maxFaveStickersCount;
+            maxCount = com.ayragram.AyraPremium.stickerLimit(currentAccount, type, getMessagesController().maxFaveStickersCount);
         } else {
             if (type == TYPE_IMAGE && remove) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_STICKER, document, StickerSetBulletinLayout.TYPE_REMOVED_FROM_RECENT);
@@ -1021,7 +1022,7 @@ public class MediaDataController extends BaseController {
                     }
                 });
             }
-            maxCount = getMessagesController().maxRecentStickersCount;
+            maxCount = com.ayragram.AyraPremium.stickerLimit(currentAccount, type, getMessagesController().maxRecentStickersCount);
         }
         if (recentStickers[type].size() > maxCount || remove) {
             TLRPC.Document old = remove ? document : recentStickers[type].remove(recentStickers[type].size() - 1);
@@ -1765,10 +1766,12 @@ public class MediaDataController extends BaseController {
     }
 
     public ArrayList<TLRPC.StickerSetCovered> getFeaturedStickerSets() {
+        if (com.ayragram.AyraConfig.onlyAdded.get()) return new ArrayList<>();
         return featuredStickerSets[0];
     }
 
     public ArrayList<TLRPC.StickerSetCovered> getFeaturedEmojiSets() {
+        if (com.ayragram.AyraConfig.onlyAdded.get()) return new ArrayList<>();
         return featuredStickerSets[1];
     }
 
@@ -2094,9 +2097,9 @@ public class MediaDataController extends BaseController {
                         if (type == TYPE_GREETINGS || type == TYPE_PREMIUM_STICKERS) {
                             maxCount = 200;
                         } else if (type == TYPE_FAVE) {
-                            maxCount = getMessagesController().maxFaveStickersCount;
+                            maxCount = com.ayragram.AyraPremium.stickerLimit(currentAccount, type, getMessagesController().maxFaveStickersCount);
                         } else {
-                            maxCount = getMessagesController().maxRecentStickersCount;
+                            maxCount = com.ayragram.AyraPremium.stickerLimit(currentAccount, type, getMessagesController().maxRecentStickersCount);
                         }
                     }
                     database.beginTransaction();

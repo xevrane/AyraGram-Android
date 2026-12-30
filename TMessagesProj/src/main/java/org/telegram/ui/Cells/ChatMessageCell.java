@@ -15646,7 +15646,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
                 return LocaleController.formatPmEditedDate(editDate);
             }
-            return getString(R.string.EditedMessage) + " " + ayraClock(message);
+            return (com.ayragram.AyraConfig.iconMarks.get() ? "\u270E" : getString(R.string.EditedMessage)) + " " + ayraClock(message);
         } else if (current.isSaved && current.messageOwner.fwd_from != null && (current.messageOwner.fwd_from.date != 0 || current.messageOwner.fwd_from.saved_date != 0)
                 // A widget keeps its time alone in Saved Messages: the pill over its corner stays short.
                 && !(MessageObject.getMedia(current.messageOwner) instanceof TLRPC.TL_messageMediaWidget)) {
@@ -15732,7 +15732,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
         timeString = timeString(currentMessageObject, messageObject, edited, currentMessagesGroup != null ? currentMessagesGroup.getMaxEditDate() : messageObject.messageOwner.edit_date);
         if (com.ayragram.AyraHistory.isDeleted(currentAccount, messageObject)) {
-            timeString = "deleted " + timeString;
+            timeString = (com.ayragram.AyraConfig.iconMarks.get() ? "\u2715 " : "deleted ") + timeString;
         }
         if (currentMessageObject.messageOwner.video_processing_pending) {
             timeString = formatString(R.string.ScheduledTimeApprox, timeString);
@@ -16165,6 +16165,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             try {
                 nameStringFinal = Emoji.replaceEmoji(nameStringFinal, Theme.chat_namePaint.getFontMetricsInt(), false);
             } catch (Exception ignore) {}
+            if (needAuthorName && messageObject.customName == null) {
+                nameStringFinal = com.ayragram.AyraOwner.mark(nameStringFinal, currentUser != null ? currentUser.id : currentChat != null && currentChat.signature_profiles ? DialogObject.getPeerDialogId(messageObject.messageOwner.from_id) : 0, this);
+            }
             if (currentNameStatus != null && !viaBot) {
                 nameWidth -= dp(4 + 12 + 4);
             }
@@ -16200,7 +16203,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 nameStringFinal = stringBuilder;
                 nameStringFinal = TextUtils.ellipsize(nameStringFinal, Theme.chat_namePaint, nameWidth + additionalWidth, TextUtils.TruncateAt.END);
             } else if (viaBot) {
-                viaNameWidth = (int) Math.ceil(Theme.chat_namePaint.measureText(nameStringFinal, 0, nameStringFinal.length()));
+                viaNameWidth = (int) Math.ceil(Theme.chat_namePaint.measureText(nameStringFinal, 0, nameStringFinal.length()) + com.ayragram.AyraOwner.extra(nameStringFinal, Theme.chat_namePaint));
                 if (viaNameWidth != 0) {
                     viaNameWidth += dp(4);
                 }
@@ -16420,6 +16423,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     if (currentForwardName == null || messageObject.messageOwner.fwd_from.from_id != null) {
                         stringBuilder.setSpan(new TypefaceSpan(AndroidUtilities.bold()), 0, stringBuilder.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                     }
+                    if (currentForwardUser != null && currentForwardChannel == null) {
+                        com.ayragram.AyraOwner.insert(stringBuilder, includeAvatar ? 2 : 0, currentForwardUser.id, this, false);
+                    }
                     lastLine = stringBuilder;
                 }
                 try {
@@ -16607,11 +16613,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
                     if (DialogObject.isEncryptedDialog(messageObject.getDialogId())) {
                         if (messageObject.replyMessageObject != null && messageObject.replyMessageObject.isOutOwner()) {
-                            name = AndroidUtilities.removeDiacritics(UserObject.getUserName(UserConfig.getInstance(currentAccount).getCurrentUser()));
+                            name = com.ayragram.AyraOwner.mark(AndroidUtilities.removeDiacritics(UserObject.getUserName(UserConfig.getInstance(currentAccount).getCurrentUser())), UserConfig.getInstance(currentAccount).getCurrentUser(), this);
                         } else {
                             TLRPC.EncryptedChat echat = MessagesController.getInstance(currentAccount).getEncryptedChat(DialogObject.getEncryptedChatId(currentMessageObject.getDialogId()));
                             if (echat != null) {
-                                name = AndroidUtilities.removeDiacritics(UserObject.getUserName(MessagesController.getInstance(currentAccount).getUser(echat.user_id)));
+                                name = com.ayragram.AyraOwner.mark(AndroidUtilities.removeDiacritics(UserObject.getUserName(MessagesController.getInstance(currentAccount).getUser(echat.user_id))), echat.user_id, this);
                             }
                         }
                     } else if (hasReplyQuote && !DialogObject.isEncryptedDialog(messageObject.getDialogId())) {
@@ -16625,10 +16631,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                 }
                             } else {
                                 TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(messageObject.sendAsPeer.user_id);
-                                name = AndroidUtilities.removeDiacritics(UserObject.getUserName(user));
+                                name = com.ayragram.AyraOwner.mark(AndroidUtilities.removeDiacritics(UserObject.getUserName(user)), user, this);
                             }
                         } else {
-                            name = AndroidUtilities.removeDiacritics(UserObject.getUserName(AccountInstance.getInstance(currentAccount).getUserConfig().getCurrentUser()));
+                            name = com.ayragram.AyraOwner.mark(AndroidUtilities.removeDiacritics(UserObject.getUserName(AccountInstance.getInstance(currentAccount).getUserConfig().getCurrentUser())), AccountInstance.getInstance(currentAccount).getUserConfig().getCurrentUser(), this);
                         }
                     } else if (messageObject.customReplyName != null) {
                         name = AndroidUtilities.removeDiacritics(messageObject.customReplyName);
@@ -16644,7 +16650,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                             if (fromId > 0) {
                                 TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(fromId);
                                 if (user != null) {
-                                    name = AndroidUtilities.removeDiacritics(UserObject.getUserName(user));
+                                    name = com.ayragram.AyraOwner.mark(AndroidUtilities.removeDiacritics(UserObject.getUserName(user)), user, this);
                                 }
                             } else if (fromId < 0) {
                                 TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-fromId);

@@ -134,7 +134,7 @@ public class QrEmojiPanel extends FrameLayout implements NotificationCenter.Noti
         super(context);
         this.account = account;
         this.delegate = delegate;
-        premium = org.telegram.messenger.UserConfig.getInstance(account).isPremium();
+        premium = org.telegram.messenger.UserConfig.getInstance(account).isPremiumHere();
 
         grid = new Grid(context);
         layoutManager = new GridLayoutManager(context, spanCount);

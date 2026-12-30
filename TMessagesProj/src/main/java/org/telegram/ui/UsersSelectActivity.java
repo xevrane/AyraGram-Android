@@ -110,6 +110,8 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
     AnimatedAvatarContainer animatedAvatarContainer;
 
     public boolean noChatTypes;
+    /** The folder that the chats are for. */
+    public int folderId;
     public boolean allowSelf;
     public boolean allowBots;
     public boolean doNotNewChats;
@@ -786,7 +788,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                     GroupCreateSpan span = selectedContacts.get(id);
                     spansContainer.removeSpan(span);
                 } else {
-                    if (!(object instanceof String) && (!getUserConfig().isPremium() && selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitDefault.get()) || selectedCount >= MessagesController.getInstance(currentAccount).config.dialogFiltersChatsLimitPremium.get()) {
+                    if (!(object instanceof String) && selectedCount >= com.ayragram.AyraPremium.folderChats(currentAccount, folderId)) {
                         LimitReachedBottomSheet limitReachedBottomSheet = new LimitReachedBottomSheet(this, context, LimitReachedBottomSheet.TYPE_CHATS_IN_FOLDER, currentAccount, null);
                         limitReachedBottomSheet.setCurrentValue(selectedCount);
                         showDialog(limitReachedBottomSheet);
@@ -1043,7 +1045,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
 
     private void updateHint() {
         if (type == TYPE_FILTER) {
-            int limit = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersChatsLimitPremium.get() : getMessagesController().config.dialogFiltersChatsLimitDefault.get();
+            int limit = com.ayragram.AyraPremium.folderChats(currentAccount, folderId);
             if (selectedCount == 0) {
                 actionBar.setSubtitle(formatString("MembersCountZero", R.string.MembersCountZero, LocaleController.formatPluralString("Chats", limit)));
             } else {

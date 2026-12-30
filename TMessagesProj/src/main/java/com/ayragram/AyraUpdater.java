@@ -43,7 +43,8 @@ import java.util.regex.Pattern;
  */
 public final class AyraUpdater {
 
-    private static final long CHECK_EVERY = 6 * 3600_000L, REMIND_EVERY = 24 * 3600_000L;
+    /** GitHub answers 60 questions an hour for each internet address, which people may share. */
+    private static final long CHECK_EVERY = 10 * 60_000L, REMIND_EVERY = 24 * 3600_000L;
     private static final Pattern NAME = Pattern.compile("AyraGram-(\\d+(?:\\.\\d+)*)-(\\d{1,9})-(\\w+)\\.apk");
 
     private static boolean loaded, checking, downloading, waitsForPermission;
@@ -137,9 +138,17 @@ public final class AyraUpdater {
 
     // ---- Check
 
+    private static final Runnable again = () -> {
+        final Activity open = org.telegram.ui.LaunchActivity.instance;
+        if (open != null && !ApplicationLoader.mainInterfacePaused) check(open, false, null);
+    };
+
     /** force: the user asked for it, so they always get an answer. */
     public static void check(Activity activity, boolean force, Browser.Progress wait) {
         load();
+        // look again while the app stays open
+        AndroidUtilities.cancelRunOnUIThread(again);
+        AndroidUtilities.runOnUIThread(again, CHECK_EVERY + 1000);
         if (!force && waitsForPermission && mayInstall()) { // back from Android's settings
             install(activity);
             return;
@@ -155,11 +164,11 @@ public final class AyraUpdater {
             return;
         }
         checking = true;
+        prefs().edit().putLong("checked", now).apply(); // also when it fails, so that a refusal is not asked again at once
         new HttpGetTask(answer -> {
             checking = false;
             if (wait != null) wait.end();
             final boolean ok = read(answer);
-            if (ok) prefs().edit().putLong("checked", System.currentTimeMillis()).apply();
             if (code != 0) {
                 show(activity, force);
             } else if (force) {

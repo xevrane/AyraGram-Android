@@ -478,6 +478,13 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
 
     }
 
+    /** Reactions and topic icons go through the server, the rest the phone can do alone. */
+    private boolean ayraUnlocked() {
+        final UserConfig config = UserConfig.getInstance(currentAccount);
+        return type == TYPE_REACTIONS || type == TYPE_EXPANDABLE_REACTIONS || type == TYPE_TOPIC_ICON || type == TYPE_EFFECTS || type == TYPE_CHAT_REACTIONS || type == TYPE_SET_DEFAULT_REACTION
+            ? config.isPremium() : config.isPremiumHere();
+    }
+
     public SelectAnimatedEmojiDialog(BaseFragment baseFragment, Context context, boolean includeEmpty, Theme.ResourcesProvider resourcesProvider) {
         this(baseFragment, context, includeEmpty, null, TYPE_EMOJI_STATUS, resourcesProvider);
     }
@@ -2655,7 +2662,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                     }
                     boolean lock = false;
                     if (type != TYPE_SET_REPLY_ICON && type != TYPE_SET_REPLY_ICON_BOTTOM && type != TYPE_CHAT_REACTIONS) {
-                        lock = !pack.free && !UserConfig.getInstance(currentAccount).isPremium();
+                        lock = !pack.free && !ayraUnlocked();
                     }
                     header.setText(pack.set.title, lock);
                 } else {
@@ -2771,8 +2778,8 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                 if (packIndex >= 0 && packIndex < packs.size()) {
                     EmojiView.EmojiPack pack = packs.get(packIndex);
                     if (pack != null) {
-                        button.set(pack.set.title, !pack.free && !UserConfig.getInstance(currentAccount).isPremium(), pack.installed, e -> {
-                            if (!pack.free && !UserConfig.getInstance(currentAccount).isPremium()) {
+                        button.set(pack.set.title, !pack.free && !ayraUnlocked(), pack.installed, e -> {
+                            if (!pack.free && !ayraUnlocked()) {
                                 BaseFragment fragment = LaunchActivity.getLastFragment();
                                 if (fragment != null) {
                                     fragment.showDialog(new PremiumFeatureBottomSheet(baseFragment, getContext(), currentAccount, PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_EMOJI, false));

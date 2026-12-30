@@ -5995,6 +5995,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         nameTextView.setPivotY(0);
         nameTextView.setScrollNonFitText(true);
         nameTextView.setFocusable(true);
+        if (com.ayragram.AyraOwner.is(userId)) {
+            com.ayragram.AyraOwner.tappable(nameTextView, () -> BulletinFactory.of(this).createSimpleBulletin(R.raw.info, "Owner of AyraGram").show());
+        }
         nameTextView.setEllipsizeByGradient(true);
         avatarContainer2.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 109, -6, 0, 0));
 
@@ -12453,7 +12456,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 avatarImage.setAnimateFromImageReceiver(fromAvatarImage.getImageReceiver());
             }
             {
-                nameTextView.setText(newString);
+                nameTextView.setText(com.ayragram.AyraOwner.profile(newString, user == null ? 0 : user.id, nameTextView));
                 if (simpleActionBar != null) {
                     simpleActionBar.setTitle(newString);
                 }
@@ -17423,7 +17426,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     private void updateEditColorIcon() {
         if (getContext() == null || editColorItem == null) return;
-        if (getUserConfig().isPremium()) {
+        if (getUserConfig().isPremiumHere()) {
             editColorItem.setIcon(R.drawable.menu_profile_colors);
         } else {
             Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.menu_profile_colors_locked);

@@ -11741,7 +11741,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (aiAlwaysIntercept()) {
             return true; // [AI-ALWAYS] rewritten first, sent automatically afterwards
         }
-        if (richDraftActive && !UserConfig.getInstance(currentAccount).isPremium()) {
+        if (richDraftActive && !UserConfig.getInstance(currentAccount).isPremiumHere()) {
             RichEditor.openConversionSheet(getContext(), this::openRichEditorWithoutFormatting, () -> {
                 if (parentFragment != null) {
                     parentFragment.showDialog(new PremiumFeatureBottomSheet(parentFragment, PremiumPreviewFragment.PREMIUM_FEATURE_RICH_EDITOR, true));
@@ -11973,7 +11973,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (message == null || parentFragment == null) {
             return false;
         }
-        final boolean isPremium = UserConfig.getInstance(currentAccount).isPremium();
+        final boolean isPremium = UserConfig.getInstance(currentAccount).isPremiumHere();
         if (!isPremium && UserConfig.getInstance(currentAccount).getClientUserId() != dialogId && message instanceof Spanned) {
             AnimatedEmojiSpan[] animatedEmojis = ((Spanned) message).getSpans(0, message.length(), AnimatedEmojiSpan.class);
             if (animatedEmojis != null) {
@@ -15512,7 +15512,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
             emojiButton.setVisibility(View.GONE);
             deleteRichDraftButton.setVisibility(View.VISIBLE);
-            sendButton.setLocked(!UserConfig.getInstance(currentAccount).isPremium());
+            sendButton.setLocked(!UserConfig.getInstance(currentAccount).isPremiumHere());
         } else {
             richDraftPreview.setVisibility(View.GONE);
             if (messageEditText != null) {
@@ -18462,7 +18462,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             updateGiftButton(true);
         } else if (id == NotificationCenter.currentUserPremiumStatusChanged) {
             if (richDraftActive && sendButton != null) {
-                sendButton.setLocked(!UserConfig.getInstance(currentAccount).isPremium());
+                sendButton.setLocked(!UserConfig.getInstance(currentAccount).isPremiumHere());
             }
             dictRefreshHoldMode(); // [DICT-HOLD] speech_to_text "premium": Premium bought or lost
         } else if (id == NotificationCenter.appConfigUpdated) {

@@ -535,6 +535,10 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
             });
             return;
         }
+        if (com.ayragram.AyraTranslate.yandex()) {
+            com.ayragram.AyraTranslate.run(text, toLng, done);
+            return;
+        }
         final String etext = Uri.encode(text);
         if (etext.length() > 5000) {
             ArrayList<String> parts = cut(etext, 5000);

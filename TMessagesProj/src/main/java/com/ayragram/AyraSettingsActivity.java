@@ -34,7 +34,7 @@ import java.util.List;
 /** AyraGram Preferences and the pages inside it. */
 public final class AyraSettingsActivity extends UniversalFragment {
 
-    public static final int MAIN = 0, GHOST = 1, FEATURES = 2, FILTERS = 3, CHATS = 4, LOOK = 5;
+    public static final int MAIN = 0, GHOST = 1, FEATURES = 2, FILTERS = 3, CHATS = 4, LOOK = 5, PREMIUM = 6, MENU = 7;
 
     private final int page;
     private final HashMap<Integer, Runnable> taps = new HashMap<>();
@@ -55,6 +55,8 @@ public final class AyraSettingsActivity extends UniversalFragment {
             case FILTERS: return "Message filters";
             case CHATS: return "Chats";
             case LOOK: return "Look and motion";
+            case PREMIUM: return "Local Premium";
+            case MENU: return "Message menu";
             default: return "AyraGram Preferences";
         }
     }
@@ -137,6 +139,8 @@ public final class AyraSettingsActivity extends UniversalFragment {
             case FILTERS: filters(); break;
             case CHATS: chats(); break;
             case LOOK: look(); break;
+            case PREMIUM: premium(); break;
+            case MENU: menu(); break;
             default: main();
         }
     }
@@ -147,10 +151,11 @@ public final class AyraSettingsActivity extends UniversalFragment {
         if (cat == null) cat = new AyraCat(getContext());
         items.add(UItem.asCustom(9003, cat, 140));
         link(IconBackgroundColors.PURPLE, R.drawable.ghost, "Ghost mode", "Now: " + AyraGhost.modeName(currentAccount), GHOST);
+        link(IconBackgroundColors.BLUE_DEEP, R.drawable.settings_premium, "Local Premium", AyraConfig.localPremium.get() ? "On" : "Off", PREMIUM);
         link(IconBackgroundColors.BLUE, R.drawable.settings_features, "Features", "Quick jump, Catch me up, Snooze, history", FEATURES);
         link(IconBackgroundColors.RED, R.drawable.msg_block, "Message filters", "Hide words, shadow ban", FILTERS);
         link(IconBackgroundColors.ORANGE, R.drawable.settings_chat, "Chats", "Ads, stories, reactions, confirmations", CHATS);
-        link(IconBackgroundColors.CYAN, R.drawable.settings_power, "Look and motion", "Photo corners, animation speed", LOOK);
+        link(IconBackgroundColors.CYAN, R.drawable.settings_power, "Look and motion", "Photo corners, folders, bubbles, motion", LOOK);
         note(null);
         header("Private");
         button(R.drawable.msg_permissions, "Locked chats", String.valueOf(AyraLock.count(currentAccount)), () -> presentFragment(new AyraListActivity(AyraListActivity.LOCKED)));
@@ -170,14 +175,14 @@ public final class AyraSettingsActivity extends UniversalFragment {
         header("Backup");
         button(R.drawable.msg_copy, "Copy my settings", null, this::copyBackup);
         button(R.drawable.msg_download, "Load settings", null, () -> AyraMenu.input(this, "Load settings", "Paste the text you copied before:", "", this::loadBackup));
-        note("The text has your AyraGram settings, filters and the IDs of chats with their own ghost rule. It has no messages, accounts or PIN.");
+        note("The text has your AyraGram settings and filters, your Local Premium folders, pins and tags, and the IDs of chats with their own ghost rule. It has no messages, logins or PIN.");
         header("Updates");
         final BetaUpdate update = AyraUpdater.get();
         button(R.drawable.msg_retry, AyraUpdater.isDownloading() ? "Stop the download" : "Check for updates", update == null ? null : AyraUpdater.isDownloading() ? (int) (AyraUpdater.progress() * 100) + "%" : AyraUpdater.file() != null ? "Ready to install" : "Version " + update.version + " (" + update.versionCode + ")", () -> {
             if (AyraUpdater.isDownloading()) AyraUpdater.cancel();
             else AyraUpdater.check(getParentActivity(), true, null);
         });
-        check("Check by itself", "A few times a day, while you use the app", AyraConfig.autoUpdate);
+        check("Check by itself", "Every 10 minutes, while you use the app", AyraConfig.autoUpdate);
         note("Updates come from the AyraGram page on GitHub. GitHub sees your IP address, but not your Telegram account. Nothing is installed without your OK.");
         header("About");
         button(R.drawable.msg_link2, "Source code", null, () -> Browser.openUrl(getParentActivity(), "https://github.com/xevrane/AyraGram-Android"));
@@ -257,6 +262,34 @@ public final class AyraSettingsActivity extends UniversalFragment {
         holds.put(item.id, () -> AyraGhost.toggleLock(currentAccount, what));
     }
 
+    private void premium() {
+        check("Local Premium", "Premium features that your phone can do by itself", AyraConfig.localPremium, () -> {
+            AyraPremium.switched();
+            update();
+        });
+        note(getUserConfig().isPremium() ? "This account already has Telegram Premium, so nothing changes for it." : "This is not Telegram Premium. Telegram still sees a normal account, and other people don't see a star.");
+        header("Others see it too");
+        about("Premium emoji", "People with AyraGram see the emoji. Others see a normal emoji with a link");
+        about("Text formatting", "Headings, lists and tables arrive as neat normal text");
+        note(null);
+        header("Only on this phone");
+        about("More pinned chats", "Past Telegram's limit, as many as you like");
+        about("More folders", "Up to 20, with up to 200 chats in each new one");
+        about("Folder tags", "Coloured labels in the chat list");
+        about("Tags in Saved Messages", "Tag messages and find them again");
+        about("Stickers", "Up to 200 more favourite and recent ones");
+        about("Your name and profile", "Colours, a star or an emoji next to your name. Only you see them");
+        about("App icons and 5 accounts", null);
+        note("Log out or delete the app and these are gone. \"Copy my settings\" keeps all but the stickers.");
+        header("With a service");
+        about("Translate whole chats", "The text is sent to Google");
+        note("Not possible without real Premium, because Telegram's servers decide: bigger files, faster downloads, longer messages, more reactions, Premium stickers and turning voice into text on the server.");
+    }
+
+    private void about(String title, String text) {
+        items.add(text == null ? UItem.asButton(0, title) : SettingsActivity.SettingCell.Factory.of(0, 0, 0, 0, title, text));
+    }
+
     private void features() {
         header("Keep up");
         check("Quick jump", "Find chats, settings and actions in one box", AyraConfig.quickJump);
@@ -307,6 +340,15 @@ public final class AyraSettingsActivity extends UniversalFragment {
         note(null);
     }
 
+    private void menu() {
+        header("Show when you hold a message");
+        for (Object[] item : AyraMenu.MESSAGE_ITEMS) {
+            final int option = (Integer) item[0];
+            tap(UItem.asCheck(0, (String) item[1]).setChecked(AyraMenu.shows(option)), () -> AyraMenu.setShown(option, !AyraMenu.shows(option)));
+        }
+        note("Some items only appear where they make sense. Edit, Select and Delete always stay.");
+    }
+
     private void chats() {
         header("Less noise");
         check("Hide ads", "Sponsored messages in channels", AyraConfig.hideAds);
@@ -324,12 +366,23 @@ public final class AyraSettingsActivity extends UniversalFragment {
         check("Round videos", null, AyraConfig.askRound);
         note(null);
         header("Links and translation");
-        check("Translate with Google", "Instead of Telegram. The text is sent to Google", AyraConfig.googleTranslate);
-        check("Better link previews", "Sends X, TikTok, Reddit and Instagram links through sites with better previews", AyraConfig.betterLinks);
+        check("Translate with Google", "Instead of Telegram. The text is sent to Google", AyraConfig.googleTranslate, () -> {
+            if (AyraConfig.googleTranslate.get()) AyraConfig.yandexTranslate.set(false);
+        });
+        check("Translate with Yandex", "Instead of Telegram. The text is sent to Yandex", AyraConfig.yandexTranslate, () -> {
+            if (AyraConfig.yandexTranslate.get()) AyraConfig.googleTranslate.set(false);
+        });
+        check("Better link previews", "For X, TikTok, Reddit and Instagram", AyraConfig.betterLinks);
+        note(null);
+        header("Stickers and music");
+        check("Only what I added", "No suggestions of new sticker and emoji packs", AyraConfig.onlyAdded);
+        check("Don't look up music covers", "The app asks Apple for covers that are missing", AyraConfig.noCovers);
         note(null);
         header("Details");
+        button(R.drawable.msg_customize, "Message menu", null, () -> presentFragment(new AyraSettingsActivity(MENU)));
         check("Show IDs", "In the chat menu and in message details", AyraConfig.showIds);
         check("Seconds in message times", null, AyraConfig.seconds);
+        check("Icons for edited and deleted", "Instead of the words, beside the time", AyraConfig.iconMarks);
         note(null);
     }
 
@@ -339,6 +392,22 @@ public final class AyraSettingsActivity extends UniversalFragment {
         corners.id = 9001;
         items.add(corners);
         note("Changes the chat list and messages. Reopen a chat to see it there.");
+        header("Folders");
+        final Runnable tabs = () -> NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.dialogFiltersUpdated);
+        check("Hide All Chats", "Search finds chats without a folder", AyraConfig.hideAllChats, tabs);
+        check("Hide counters on folders", null, AyraConfig.hideTabCounters, tabs);
+        note(null);
+        header("Messages");
+        check("No bubble tails", null, AyraConfig.noTail);
+        note(null);
+        header("Font of code");
+        final UItem code = UItem.asSlideView(AyraLook.CODE_FONTS, AyraConfig.codeFont.get(), i -> {
+            AyraConfig.codeFont.set(i);
+            AyraLook.useCodeFont();
+        });
+        code.id = 9004;
+        items.add(code);
+        note("Reopen a chat to see it there.");
         header("Animation speed");
         final UItem motion = UItem.asSlideView(new String[]{"Slowest", "Slow", "Normal", "Fast", "Fastest"}, AyraConfig.motion.get(), AyraConfig.motion::set);
         motion.id = 9002;
@@ -375,7 +444,7 @@ public final class AyraSettingsActivity extends UniversalFragment {
     private void copyBackup() {
         try {
             AndroidUtilities.addToClipboard(new JSONObject().put("app", "AyraGram").put("settings", AyraConfig.toJson())
-                .put("ghost", AyraGhost.toJson(currentAccount)).put("filters", AyraFilters.export()).toString());
+                .put("ghost", AyraGhost.toJson(currentAccount)).put("filters", AyraFilters.export()).put("premium", AyraPremium.toJson(currentAccount)).put("menuHidden", AyraMenu.hiddenToJson()).toString());
             AyraMenu.toast(this, "Copied. Keep the text in a safe place");
         } catch (Exception e) {
             FileLog.e(e);
@@ -387,6 +456,9 @@ public final class AyraSettingsActivity extends UniversalFragment {
             final JSONObject o = new JSONObject(text);
             if (!"AyraGram".equals(o.optString("app"))) throw new IllegalArgumentException("not a backup");
             AyraConfig.fromJson(o.getJSONObject("settings"));
+            if (o.has("menuHidden")) AyraMenu.hiddenFromJson(o.getJSONArray("menuHidden"));
+            if (o.has("premium")) AyraPremium.fromJson(currentAccount, o.getJSONObject("premium"));
+            AyraPremium.switched();
             if (o.has("ghost")) AyraGhost.fromJson(currentAccount, o.getJSONObject("ghost"));
             AyraFilters.importFrom(o.optString("filters", "[]"));
             applyStreamer(getParentActivity());

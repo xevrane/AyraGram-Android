@@ -35,7 +35,50 @@ import java.util.ArrayList;
 public final class AyraMenu {
 
     public static final int HEADER_ITEM = 9100, HEADER_GHOST = 9110;
-    public static final int OPTION_READ_TO = 9101, OPTION_VERSIONS = 9102, OPTION_DETAILS = 9103, OPTION_HIDE_LIKE = 9104, OPTION_SHADOW = 9105, OPTION_SHOT = 9106;
+    public static final int OPTION_READ_TO = 9101, OPTION_VERSIONS = 9102, OPTION_DETAILS = 9103, OPTION_HIDE_LIKE = 9104, OPTION_SHADOW = 9105, OPTION_SHOT = 9106, OPTION_REPEAT = 9107, OPTION_FROM = 9108;
+
+    /** What can be taken out of the menu of a message. Delete, Edit and Select stay. */
+    static final Object[][] MESSAGE_ITEMS = {
+        {ChatActivity.OPTION_REPLY, "Reply"}, {ChatActivity.OPTION_COPY, "Copy"}, {ChatActivity.OPTION_COPY_LINK, "Copy link"},
+        {ChatActivity.OPTION_FORWARD, "Forward"}, {ChatActivity.OPTION_PIN, "Pin"}, {ChatActivity.OPTION_TRANSLATE, "Translate"},
+        {ChatActivity.OPTION_SAVE_TO_GALLERY, "Save to gallery"}, {ChatActivity.OPTION_SHARE, "Share"}, {ChatActivity.OPTION_REPORT_CHAT, "Report"},
+        {OPTION_REPEAT, "Repeat"}, {OPTION_FROM, "Messages from this person"}, {OPTION_READ_TO, "Read up to here"}, {OPTION_VERSIONS, "Edit history"},
+        {OPTION_SHADOW, "Shadow ban"}, {OPTION_HIDE_LIKE, "Hide messages like this"}, {OPTION_SHOT, "Message Shot"}, {OPTION_DETAILS, "Details"}
+    };
+    private static java.util.Set<String> hiddenItems;
+
+    private static java.util.Set<String> hiddenItems() {
+        if (hiddenItems == null) hiddenItems = new java.util.HashSet<>(AyraConfig.prefs().getStringSet("menuHidden", java.util.Collections.emptySet()));
+        return hiddenItems;
+    }
+
+    static boolean shows(int option) {
+        return !hiddenItems().contains(String.valueOf(option));
+    }
+
+    static void setShown(int option, boolean shown) {
+        if (shown) hiddenItems().remove(String.valueOf(option));
+        else hiddenItems().add(String.valueOf(option));
+        AyraConfig.prefs().edit().putStringSet("menuHidden", new java.util.HashSet<>(hiddenItems())).apply();
+    }
+
+    static org.json.JSONArray hiddenToJson() {
+        return new org.json.JSONArray(hiddenItems());
+    }
+
+    static void hiddenFromJson(org.json.JSONArray list) {
+        hiddenItems().clear();
+        for (int i = 0; i < list.length(); i++) hiddenItems().add(list.optString(i));
+        AyraConfig.prefs().edit().putStringSet("menuHidden", new java.util.HashSet<>(hiddenItems())).apply();
+    }
+
+    private static boolean canRepeat(ChatActivity f, MessageObject m) {
+        final long did = m.getDialogId();
+        final TLRPC.Chat chat = did < 0 ? f.getMessagesController().getChat(-did) : null;
+        return m.messageOwner.action == null && m.messageOwner.ttl == 0 && !m.messageOwner.noforwards && !m.isSending() && !m.isSendError()
+            && !f.getMessagesController().isPeerNoForwards(did) && f.getMessagesController().getSendPaidMessagesStars(did) <= 0
+            && (did > 0 ? f.getMessagesController().blockePeers.indexOfKey(did) < 0 : org.telegram.messenger.ChatObject.canSendMessages(chat));
+    }
 
     private AyraMenu() {
     }
@@ -281,6 +324,16 @@ public final class AyraMenu {
     // ---- Messages
 
     public static void fillMessage(ChatActivity f, MessageObject m, ArrayList<Integer> icons, ArrayList<CharSequence> items, ArrayList<Integer> options) {
+        if (m != null && m.messageOwner != null && m.getId() > 0) addToMessage(f, m, icons, items, options);
+        for (int i = options.size() - 1; i >= 0 && options.size() > 1; i--) {
+            if (shows(options.get(i))) continue;
+            icons.remove(i);
+            items.remove(i);
+            options.remove(i);
+        }
+    }
+
+    private static void addToMessage(ChatActivity f, MessageObject m, ArrayList<Integer> icons, ArrayList<CharSequence> items, ArrayList<Integer> options) {
         if (m == null || m.messageOwner == null || m.getId() <= 0 || m.isSponsored() || f.getChatMode() != ChatActivity.MODE_DEFAULT || DialogObject.isEncryptedDialog(m.getDialogId())) return;
         int at = options.indexOf(ChatActivity.OPTION_DELETE);
         if (at < 0) at = options.size();
@@ -292,6 +345,10 @@ public final class AyraMenu {
             put(icons, items, options, at++, R.drawable.msg_log, "Edit history", OPTION_VERSIONS);
         }
         final long from = m.getFromChatId();
+        if (canRepeat(f, m)) put(icons, items, options, at++, R.drawable.msg_retry, "Repeat", OPTION_REPEAT);
+        if (m.getDialogId() < 0 && from != 0 && from != m.getDialogId() && !m.messageOwner.post) {
+            put(icons, items, options, at++, R.drawable.msg_search, m.isOutOwner() ? "My messages here" : "Messages from this person", OPTION_FROM);
+        }
         if (AyraConfig.filters.get() && !m.isOutOwner() && from > 0 && from != m.getDialogId()) {
             put(icons, items, options, at++, R.drawable.msg_spoiler, AyraFilters.isBanned(from) ? "Show this person again" : "Shadow ban", OPTION_SHADOW);
         }
@@ -312,7 +369,7 @@ public final class AyraMenu {
 
     /** Returns true if the option was one of ours. */
     public static boolean onMessage(ChatActivity f, MessageObject m, int option) {
-        if (option < OPTION_READ_TO || option > OPTION_SHOT || m == null) return false;
+        if (option < OPTION_READ_TO || option > OPTION_FROM || m == null) return false;
         final int account = f.getCurrentAccount();
         if (option == OPTION_READ_TO) {
             AyraGhost.readUpTo(account, m.getDialogId(), m.getId());
@@ -329,6 +386,12 @@ public final class AyraMenu {
                     .setMessage(b.length() > 0 ? b : "No earlier version was saved. AyraGram can only save edits that arrive while this is turned on.")
                     .setPositiveButton(LocaleController.getString(R.string.OK), null).create());
             });
+        } else if (option == OPTION_REPEAT) {
+            final ArrayList<MessageObject> again = new ArrayList<>();
+            again.add(m);
+            f.getSendMessagesHelper().sendMessage(again, m.getDialogId(), true, false, true, 0, f.getThreadMessage(), -1, 0);
+        } else if (option == OPTION_FROM) {
+            f.ayraMessagesFrom(m.getFromChatId());
         } else if (option == OPTION_SHOT) {
             AyraShot.ask(f, m);
         } else if (option == OPTION_DETAILS) {

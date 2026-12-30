@@ -114,6 +114,7 @@ public class UserConfig extends BaseController {
     }
 
     public static boolean hasPremiumOnAccounts() {
+        if (com.ayragram.AyraConfig.localPremium.get()) return true;
         for (int a = 0; a < MAX_ACCOUNT_COUNT; a++) {
             if (AccountInstance.getInstance(a).getUserConfig().isClientActivated() && AccountInstance.getInstance(a).getUserConfig().getUserConfig().isPremium()) {
                 return true;
@@ -264,6 +265,7 @@ public class UserConfig extends BaseController {
             TLRPC.User oldUser = currentUser;
             currentUser = user;
             clientUserId = user.id;
+            com.ayragram.AyraPremium.decorate(currentAccount, user);
             checkPremiumSelf(oldUser, user);
         }
     }
@@ -571,6 +573,11 @@ public class UserConfig extends BaseController {
             showCallsTab = show;
             saveConfig(false);
         }
+    }
+
+    /** Premium for everything that the phone does alone: the real one, or AyraGram's Local Premium. */
+    public boolean isPremiumHere() {
+        return com.ayragram.AyraConfig.localPremium.get() || isPremium();
     }
 
     public boolean isPremium() {

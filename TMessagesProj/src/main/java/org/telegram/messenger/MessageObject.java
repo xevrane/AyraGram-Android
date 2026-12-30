@@ -2077,6 +2077,7 @@ public class MessageObject {
 
         currentAccount = accountNum;
         messageOwner = message;
+        com.ayragram.AyraPremium.showTags(accountNum, message);
         replyMessageObject = replyToMessage;
         eventId = eid;
         wasUnread = !messageOwner.out && messageOwner.unread;
@@ -11808,6 +11809,7 @@ public class MessageObject {
                         return null;
                     }
                     try {
+                        if (com.ayragram.AyraConfig.noCovers.get()) return null;
                         return "athumb://itunes.apple.com/search?term=" + URLEncoder.encode(performer + " - " + title, "UTF-8") + "&entity=song&limit=4" + (small ? "&s=1" : "");
                     } catch (Exception ignore) {
 

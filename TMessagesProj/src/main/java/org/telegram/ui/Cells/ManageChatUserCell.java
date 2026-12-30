@@ -308,7 +308,7 @@ public class ManageChatUserCell extends FrameLayout implements Theme.Colorable {
                 nameTextView.setText(currentName);
             } else {
                 lastName = newName == null ? UserObject.getUserName(currentUser) : newName;
-                nameTextView.setText(Emoji.replaceEmoji(lastName, nameTextView.getPaint().getFontMetricsInt(), false));
+                nameTextView.setText(com.ayragram.AyraOwner.mark(Emoji.replaceEmoji(lastName, nameTextView.getPaint().getFontMetricsInt(), false), currentUser, nameTextView));
             }
             if (currentStatus != null) {
                 statusTextView.setTextColor(statusColor);

@@ -25,6 +25,29 @@ Everything that AyraGram adds to Telegram, and where to find it. The switches ar
 Reading a chat on another device still sends the read tick. Being online can't be hidden from only
 one person.
 
+## Local Premium
+
+**AyraGram Preferences > Local Premium.** Off by default.
+
+It gives you the Premium features that your phone can do by itself. **It is not Telegram Premium.**
+Telegram still sees a normal account.
+
+| Feature | Who sees it |
+| --- | --- |
+| **Premium emoji** in messages | People with AyraGram. Others see a normal emoji with a link |
+| **Text formatting**: headings, lists, tables and more under **Article** | Everyone, as neat normal text |
+| **More pinned chats**, as many as you like | Only you, on this phone |
+| **More folders**, up to 20, with up to 200 chats in each new one | Only you, on this phone |
+| **Folder tags** in the chat list | Only you, on this phone |
+| **Tags in Saved Messages** | Only you, on this phone |
+| **Stickers**: up to 200 more favourite and recent ones | Only you, on this phone |
+| **Your name and profile**: colours, a star or an emoji | Only you, on this phone |
+| **App icons** and 5 accounts | Only you, on this phone |
+
+It can't unlock what Telegram's servers check, such as faster downloads, larger files, Premium
+stickers or longer texts. What is kept on the phone is gone when you log out or delete the app.
+**Copy my settings** keeps all of it but the stickers.
+
 ## Chat Lock
 
 Open **AyraGram** in the menu of a chat to lock it with a 4-digit PIN. Its name, photo and messages
@@ -67,21 +90,30 @@ Kept messages are not encrypted.
 
 - Hide ads, stories, and reactions in channels, groups or private chats
 - Ask before sending stickers, GIFs, voice messages or round videos
-- Translate with Google. The text is then sent to Google. Off by default
+- Translate with Google or Yandex. The text is then sent there. Off by default
 - Better link previews for X, TikTok, Reddit and Instagram. Off by default
+- Only the stickers and emoji that you added, without suggestions
+- Don't look up missing music covers. Telegram's app asks Apple for them
+- **Message menu**: choose what you see when you hold a message
 - Show IDs, and seconds in message times
+- Icons instead of the words for edited and deleted messages
 
-## Message Shot and details
+## Message menu
 
+Hold or tap a message to find these.
+
+- **Repeat** sends the message again.
+- **Messages from this person** finds what one person wrote in a group.
 - **Message Shot** makes a picture of one message or of the screen.
-- **Message details** shows IDs and exact times.
-- The estimated age of an account is only a guess.
+- **Details** shows IDs and exact times. The estimated age of an account is only a guess.
 
 ## Look and motion
 
 **AyraGram Preferences > Look and motion**
 
 - Photo corners from square to circle
+- Hide the All Chats tab, or the counters on folders
+- Bubbles without tails, and three fonts for code
 - Animation speed in five steps, and buttons that give in when you press them
 - Six cat app icons, and purple themes in dark and light
 
@@ -92,4 +124,5 @@ These are on the first page of **AyraGram Preferences**.
 - **Hide the app from recordings** and screenshots
 - **Quiet hours** without sounds and pop-ups. Calls still ring
 - **Copy my settings** and **Load settings**. The text has no messages, accounts or PIN
-- **Check for updates**. Nothing is installed without your OK
+- **Check for updates**. AyraGram also looks every 10 minutes while you use it. Nothing is installed
+  without your OK

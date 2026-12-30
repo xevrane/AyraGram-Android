@@ -27,6 +27,8 @@ The other `TMessagesProj_App...` folders belong to Telegram. AyraGram does not r
 | `AyraSettingsActivity` | AyraGram Preferences and the pages inside it |
 | `AyraMenu` | Everything that AyraGram adds to menus, and small dialogs |
 | `AyraGhost` | Ghost mode: decides what the other side may find out |
+| `AyraPremium` | Local Premium: answers for the server, and what is kept on the phone |
+| `AyraOwner` | The mark beside the name of the owner of AyraGram |
 | `AyraLock`, `AyraPin` | Chat Lock and its PIN page |
 | `AyraSnooze` | Snoozed chats |
 | `AyraCatchUpActivity`, `AyraCatchBar` | Catch me up, and the bar that opens it |
@@ -38,6 +40,7 @@ The other `TMessagesProj_App...` folders belong to Telegram. AyraGram does not r
 | `AyraAbout` | ID and estimated age of an account or chat |
 | `AyraCell` | The row that these pages use for chats and people |
 | `AyraLinks` | Better link previews |
+| `AyraTranslate` | Translation with Yandex |
 | `AyraUpdater` | Updates from GitHub |
 | `AyraSpeed` | How much of the phone is used to load pictures sooner |
 | `AyraLook`, `AyraMotion`, `AyraCat`, `IntroArt` | Look, small motions and cat drawings |
@@ -50,7 +53,7 @@ important places are:
 
 | Telegram class | What AyraGram changes there |
 | --- | --- |
-| `ConnectionsManager`, `MessagesController` | Ghost mode, Snooze and message history |
+| `ConnectionsManager`, `MessagesController` | Ghost mode, Local Premium, Snooze and message history |
 | `NotificationsController` | Chat Lock, Snooze, filters and quiet hours |
 | `ChatActivity`, `DialogsActivity` | Menus, Catch me up and filters |
 | `ImageLoader`, `FileLoaderPriorityQueue` | Faster pictures |
