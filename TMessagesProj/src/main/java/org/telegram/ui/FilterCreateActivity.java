@@ -364,7 +364,9 @@ public class FilterCreateActivity extends BaseFragment {
             items.add(ItemInner.asShadow(LocaleController.getString(R.string.FolderTagColorInfo)));
         }
 
-        if (invites.isEmpty()) {
+        if (filter.id >= com.ayragram.AyraPremium.LOCAL_FOLDER) {
+            // only this phone knows the folder, so there is no link to share
+        } else if (invites.isEmpty()) {
             items.add(ItemInner.asHeader(LocaleController.getString(R.string.FilterShareFolder), true));
             items.add(ItemInner.asButton(R.drawable.msg2_link2, LocaleController.getString(R.string.FilterShareFolderButton), false));
             items.add(ItemInner.asShadow(LocaleController.getString(R.string.FilterInviteLinksHintNew)));
@@ -879,6 +881,7 @@ public class FilterCreateActivity extends BaseFragment {
         ArrayList<Long> arrayList = include ? newAlwaysShow : newNeverShow;
         UsersSelectActivity fragment = new UsersSelectActivity(include, arrayList, newFilterFlags);
         fragment.noChatTypes = filter.isChatlist();
+        fragment.folderId = filter.id;
         fragment.setDelegate((ids, flags) -> {
             newFilterFlags = flags;
             if (include) {
