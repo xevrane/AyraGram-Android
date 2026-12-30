@@ -372,7 +372,7 @@ public final class AyraSettingsActivity extends UniversalFragment {
         check("Translate with Yandex", "Instead of Telegram. The text is sent to Yandex", AyraConfig.yandexTranslate, () -> {
             if (AyraConfig.yandexTranslate.get()) AyraConfig.googleTranslate.set(false);
         });
-        check("Better link previews", "Sends X, TikTok, Reddit and Instagram links through sites with better previews", AyraConfig.betterLinks);
+        check("Better link previews", "For X, TikTok, Reddit and Instagram", AyraConfig.betterLinks);
         note(null);
         header("Stickers and music");
         check("Only what I added", "No suggestions of new sticker and emoji packs", AyraConfig.onlyAdded);
@@ -394,14 +394,15 @@ public final class AyraSettingsActivity extends UniversalFragment {
         note("Changes the chat list and messages. Reopen a chat to see it there.");
         header("Folders");
         final Runnable tabs = () -> NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.dialogFiltersUpdated);
-        check("Hide All Chats", "When you have folders. Chats without a folder are then only in the search", AyraConfig.hideAllChats, tabs);
+        check("Hide All Chats", "Search finds chats without a folder", AyraConfig.hideAllChats, tabs);
         check("Hide counters on folders", null, AyraConfig.hideTabCounters, tabs);
         note(null);
         header("Messages");
         check("No bubble tails", null, AyraConfig.noTail);
+        note(null);
+        header("Font of code");
         final UItem code = UItem.asSlideView(AyraLook.CODE_FONTS, AyraConfig.codeFont.get(), AyraConfig.codeFont::set);
         code.id = 9004;
-        note("Font of code in messages:");
         items.add(code);
         note("Reopen a chat to see it there.");
         header("Animation speed");
