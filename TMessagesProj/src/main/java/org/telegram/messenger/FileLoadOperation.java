@@ -48,6 +48,7 @@ public class FileLoadOperation {
     public static ImmutableByteArrayOutputStream filesQueueByteBuffer;
     private boolean forceSmallChunk;
     private boolean useDownloadByteBudget;
+    private boolean wideDownloadWindow;
     private int downloadConnectionsCount = 2;
     private boolean paceDocumentRequests;
     private DownloadRequestPacer downloadRequestPacer;
@@ -857,8 +858,10 @@ public class FileLoadOperation {
                 totalBytesCount > 0 && key == null && !encryptFile && !isPreloadVideoOperation && preloadPrefixSize == 0;
         if (useDownloadByteBudget) {
             boolean premium = UserConfig.getInstance(currentAccount).isPremium();
-            downloadConnectionsCount = premium ? ConnectionsManager.DownloadConnectionsCount : 2;
-            int byteBudget = (premium ? 16 : 2) * 1024 * 1024;
+            wideDownloadWindow = totalBytesCount >= bigFileSizeFrom && com.ayragram.AyraSpeed.fastNetwork();
+            downloadConnectionsCount = com.ayragram.AyraRules.connections(wideDownloadWindow,
+                    premium ? ConnectionsManager.DownloadConnectionsCount : 2, ConnectionsManager.DownloadConnectionsCount);
+            int byteBudget = com.ayragram.AyraRules.downloadWindow(wideDownloadWindow, (premium ? 16 : 2) * 1024 * 1024);
             currentMaxDownloadRequests = byteBudget / currentDownloadChunkSize;
         }
     }
@@ -2443,6 +2446,7 @@ public class FileLoadOperation {
             int flags = (isForceRequest ? ConnectionsManager.RequestFlagForceDownload : 0);
             if (useDownloadByteBudget) {
                 flags |= ConnectionsManager.RequestFlagDownloadByteBudget;
+                if (wideDownloadWindow) flags |= ConnectionsManager.RequestFlagWideDownloadWindow;
                 if (totalBytesCount < 20 * 1024) {
                     flags |= ConnectionsManager.RequestFlagSmallDownload;
                 }

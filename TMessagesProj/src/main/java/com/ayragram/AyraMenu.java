@@ -35,7 +35,7 @@ import java.util.ArrayList;
 public final class AyraMenu {
 
     public static final int HEADER_ITEM = 9100, HEADER_GHOST = 9110;
-    public static final int OPTION_READ_TO = 9101, OPTION_VERSIONS = 9102, OPTION_DETAILS = 9103, OPTION_HIDE_LIKE = 9104, OPTION_SHADOW = 9105, OPTION_SHOT = 9106, OPTION_REPEAT = 9107, OPTION_FROM = 9108;
+    public static final int OPTION_READ_TO = 9101, OPTION_VERSIONS = 9102, OPTION_DETAILS = 9103, OPTION_HIDE_LIKE = 9104, OPTION_SHADOW = 9105, OPTION_SHOT = 9106, OPTION_REPEAT = 9107, OPTION_FROM = 9108, OPTION_TRANSCRIPT = 9109;
 
     /** What can be taken out of the menu of a message. Delete, Edit and Select stay. */
     static final Object[][] MESSAGE_ITEMS = {
@@ -43,7 +43,7 @@ public final class AyraMenu {
         {ChatActivity.OPTION_FORWARD, "Forward"}, {ChatActivity.OPTION_PIN, "Pin"}, {ChatActivity.OPTION_TRANSLATE, "Translate"},
         {ChatActivity.OPTION_SAVE_TO_GALLERY, "Save to gallery"}, {ChatActivity.OPTION_SHARE, "Share"}, {ChatActivity.OPTION_REPORT_CHAT, "Report"},
         {OPTION_REPEAT, "Repeat"}, {OPTION_FROM, "Messages from this person"}, {OPTION_READ_TO, "Read up to here"}, {OPTION_VERSIONS, "Edit history"},
-        {OPTION_SHADOW, "Shadow ban"}, {OPTION_HIDE_LIKE, "Hide messages like this"}, {OPTION_SHOT, "Message Shot"}, {OPTION_DETAILS, "Details"}
+        {OPTION_SHADOW, "Shadow ban"}, {OPTION_HIDE_LIKE, "Hide messages like this"}, {OPTION_TRANSCRIPT, "Quote transcript"}, {OPTION_SHOT, "Message Shot"}, {OPTION_DETAILS, "Details"}
     };
     private static java.util.Set<String> hiddenItems;
 
@@ -278,6 +278,9 @@ public final class AyraMenu {
             .addIf(!self, R.drawable.ayra_ghost, "Ghost mode: " + (AyraGhost.hidesIn(account, dialogId, AyraGhost.READ) ? "hidden here" : "off here"), () -> ghost(f, dialogId))
             .add(R.drawable.msg_permissions, AyraLock.locked(account, dialogId) ? "Remove chat lock" : "Lock chat", () -> lock(f, dialogId))
             .addIf(!self && AyraConfig.snooze.get(), R.drawable.msg_calendar2, AyraSnooze.snoozed(account, dialogId) ? "Bring back from snooze" : "Snooze", () -> snooze(f, dialogId))
+            .addIf(AyraCleanup.available(f, dialogId), R.drawable.msg_delete,
+                f instanceof ChatActivity && ((ChatActivity) f).getTopicId() > 0 ? "Delete my messages in this topic" : "Delete my messages in this group",
+                () -> AyraCleanup.start((ChatActivity) f))
             .addIf(!secret && !self, R.drawable.msg_block, "Hide messages by word", () -> addRule(f, dialogId, ""))
             .addIf(AyraConfig.showIds.get() && !secret, R.drawable.msg_info, "ID and age", () -> AyraAbout.show(f, dialogId))
             .show(f, "AyraGram");
@@ -345,6 +348,8 @@ public final class AyraMenu {
             put(icons, items, options, at++, R.drawable.msg_log, "Edit history", OPTION_VERSIONS);
         }
         final long from = m.getFromChatId();
+        if (canRepeat(f, m) && (m.isVoice() || m.isRoundVideo()) && !android.text.TextUtils.isEmpty(m.messageOwner.voiceTranscription))
+            put(icons, items, options, at++, R.drawable.msg_copy, "Quote transcript", OPTION_TRANSCRIPT);
         if (canRepeat(f, m)) put(icons, items, options, at++, R.drawable.msg_retry, "Repeat", OPTION_REPEAT);
         if (m.getDialogId() < 0 && from != 0 && from != m.getDialogId() && !m.messageOwner.post) {
             put(icons, items, options, at++, R.drawable.msg_search, m.isOutOwner() ? "My messages here" : "Messages from this person", OPTION_FROM);
@@ -369,7 +374,7 @@ public final class AyraMenu {
 
     /** Returns true if the option was one of ours. */
     public static boolean onMessage(ChatActivity f, MessageObject m, int option) {
-        if (option < OPTION_READ_TO || option > OPTION_FROM || m == null) return false;
+        if (option < OPTION_READ_TO || option > OPTION_TRANSCRIPT || m == null) return false;
         final int account = f.getCurrentAccount();
         if (option == OPTION_READ_TO) {
             AyraGhost.readUpTo(account, m.getDialogId(), m.getId());
@@ -392,6 +397,27 @@ public final class AyraMenu {
             f.getSendMessagesHelper().sendMessage(again, m.getDialogId(), true, false, true, 0, f.getThreadMessage(), -1, 0);
         } else if (option == OPTION_FROM) {
             f.ayraMessagesFrom(m.getFromChatId());
+        } else if (option == OPTION_TRANSCRIPT) {
+            final android.widget.TextView transcript = new android.widget.TextView(f.getParentActivity());
+            transcript.setText(m.messageOwner.voiceTranscription);
+            transcript.setTextIsSelectable(true);
+            transcript.setTextSize(17);
+            int inset = AndroidUtilities.dp(20);
+            transcript.setPadding(inset, inset, inset, inset);
+            android.widget.ScrollView scroll = new android.widget.ScrollView(f.getParentActivity());
+            scroll.addView(transcript);
+            f.showDialog(new android.app.AlertDialog.Builder(f.getParentActivity())
+                .setTitle("Select a passage or quote everything").setView(scroll)
+                .setNegativeButton("Cancel", null).setPositiveButton("Quote", (dialog, which) -> {
+                    org.telegram.ui.Components.ChatActivityEnterView field = f.getChatActivityEnterView();
+                    if (field == null || !canRepeat(f, m) || !f.canSendMessage()) return;
+                    int a = transcript.getSelectionStart(), b = transcript.getSelectionEnd();
+                    String passage = transcript.getText().toString();
+                    if (a >= 0 && b >= 0 && a != b) passage = passage.substring(Math.min(a,b), Math.max(a,b));
+                    CharSequence draft = field.getFieldText();
+                    f.showFieldPanelForReply(m);
+                    field.setFieldText(android.text.TextUtils.concat("“", passage, "”\n", draft == null ? "" : draft));
+                }).create());
         } else if (option == OPTION_SHOT) {
             AyraShot.ask(f, m);
         } else if (option == OPTION_DETAILS) {

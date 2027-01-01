@@ -14,6 +14,13 @@ public final class AyraSpeed {
     /** How long new downloads are collected before they start, in milliseconds. */
     public static final int QUEUE_DELAY = 5;
 
+    public static boolean fastNetwork() {
+        return AyraConfig.fastTransfers.get()
+            && (ApplicationLoader.isConnectedToWiFi() || AyraConfig.fastMobile.get())
+            && !ApplicationLoader.isConnectionSlow()
+            && SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW;
+    }
+
     private AyraSpeed() {
     }
 

@@ -2652,7 +2652,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                         data = Uri.parse(url);
                                         theme = data.getQueryParameter("slug");
                                     } else if (url.startsWith("tg:settings") || url.startsWith("tg://settings")) {
-                                        if (url.contains("themes") || url.contains("theme")) {
+                                        if (url.matches("tg://settings/ayragram/[0-7]")) {
+                                open_settings = 9100 + Character.digit(url.charAt(url.length()-1), 10);
+                            } else if (url.contains("themes") || url.contains("theme")) {
                                             open_settings = 2;
                                         } else if (url.contains("devices")) {
                                             open_settings = 3;
@@ -3200,7 +3202,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             } else if (open_settings != 0) {
                 BaseFragment fragment;
                 boolean closePrevious = false;
-                if (open_settings == 1) {
+                if (open_settings >= 9100 && open_settings <= 9107) {
+                    fragment = new com.ayragram.AyraSettingsActivity(open_settings - 9100);
+                } else if (open_settings == 1) {
                     fragment = new SettingsActivity();
                 } else if (open_settings == 2) {
                     fragment = new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC);

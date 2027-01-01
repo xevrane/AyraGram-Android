@@ -4376,7 +4376,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && filterTabsView.isEditing()) {
                         return false;
                     }
-                    return onItemLongClick(viewPage.listView, view, position, x, y, viewPage.dialogsType, viewPage.dialogsAdapter);
+                    boolean fresh = selectedDialogs.isEmpty() && !onlySelect && !actionBar.isActionModeShowed();
+                    boolean handled = onItemLongClick(viewPage.listView, view, position, x, y, viewPage.dialogsType, viewPage.dialogsAdapter);
+                    if (fresh && handled && view instanceof DialogCell && selectedDialogs.contains(((DialogCell) view).getDialogId())) {
+                        com.ayragram.AyraDrag.start(viewPage.listView, position, new com.ayragram.AyraDrag.Row() {
+                            public long id(View row) {
+                                if (!(row instanceof DialogCell) || ((DialogCell) row).isBlocked()) return 0;
+                                long did = ((DialogCell) row).getDialogId();
+                                return DialogObject.isFolderDialogId(did) || getMessagesController().getDialog(did) == null ? 0 : did;
+                            }
+                            public void toggle(View row) { showOrUpdateActionMode(((DialogCell) row).getDialogId(), row); }
+                        });
+                    }
+                    return handled;
                 }
 
                 @Override

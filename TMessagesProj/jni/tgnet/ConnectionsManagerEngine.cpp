@@ -1221,7 +1221,8 @@ void ConnectionsManager::processRequestQueueEngine() {
                 }
                 uint32_t bytes = engineDownloadSize(request);
                 if (bytes != 0) {
-                    if (!downloadBudget.acquire(datacenterId, (request->requestFlags & RequestFlagSmallDownload) != 0, bytes)) {
+                    if (!downloadBudget.acquire(datacenterId, (request->requestFlags & RequestFlagSmallDownload) != 0,
+                                                bytes, (request->requestFlags & DownloadRequestBudget::WideWindow) != 0)) {
                         iter++;
                         continue;
                     }
