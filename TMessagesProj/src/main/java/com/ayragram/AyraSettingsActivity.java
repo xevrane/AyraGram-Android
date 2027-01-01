@@ -143,6 +143,10 @@ public final class AyraSettingsActivity extends UniversalFragment {
             case MENU: menu(); break;
             default: main();
         }
+        button(R.drawable.msg_copy, "Copy link to this page", null, () -> {
+            AndroidUtilities.addToClipboard("tg://settings/ayragram/" + page);
+            AyraMenu.toast(this, "Settings link copied");
+        });
     }
 
     // ---- Pages
@@ -182,7 +186,7 @@ public final class AyraSettingsActivity extends UniversalFragment {
             if (AyraUpdater.isDownloading()) AyraUpdater.cancel();
             else AyraUpdater.check(getParentActivity(), true, null);
         });
-        check("Check by itself", "Every 10 minutes, while you use the app", AyraConfig.autoUpdate);
+        check("Check for updates automatically", "About every hour while the app is closed", AyraConfig.autoUpdate, () -> AyraUpdateJob.schedule(getContext()));
         note("Updates come from the AyraGram page on GitHub. GitHub sees your IP address, but not your Telegram account. Nothing is installed without your OK.");
         header("About");
         button(R.drawable.msg_link2, "Source code", null, () -> Browser.openUrl(getParentActivity(), "https://github.com/xevrane/AyraGram-Android"));
@@ -349,7 +353,25 @@ public final class AyraSettingsActivity extends UniversalFragment {
         note("Some items only appear where they make sense. Edit, Select and Delete always stay.");
     }
 
+    private void cycle(String title, AyraConfig.Num setting, String... labels) {
+        int index = Math.max(0, Math.min(labels.length - 1, setting.get()));
+        button(R.drawable.msg_customize, title, labels[index], () -> {
+            setting.set((index + 1) % labels.length);
+            update();
+        });
+    }
+
     private void chats() {
+        header("Chat and messaging");
+        check("Quick media", "Hold the paperclip or the emoji button", AyraConfig.quickMedia);
+        check("Drag to select", "Hold a chat or topic, then drag over more rows", AyraConfig.dragSelection);
+        check("Hide greeting stickers", null, AyraConfig.hideGreeting);
+        check("Wider channel posts", "Give channel text more room", AyraConfig.widePosts);
+        cycle("Video message preview", AyraConfig.roundShape, "Circle", "Heart", "Hexagon", "Squircle");
+        cycle("Sticker time", AyraConfig.stickerTime, "Normal", "Beside sticker", "Hidden");
+        note("Video shapes change previews on this device. Reopen chats to refresh their layout.");
+        check("Fast transfers", "For large files on Wi-Fi", AyraConfig.fastTransfers);
+        check("Also on mobile data", "Uses more battery and data", AyraConfig.fastMobile);
         header("Less noise");
         check("Hide ads", "Sponsored messages in channels", AyraConfig.hideAds);
         check("Hide stories", "The row above the chat list", AyraConfig.hideStories, () -> NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.storiesUpdated));

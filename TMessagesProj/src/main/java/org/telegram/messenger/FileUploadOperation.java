@@ -336,9 +336,14 @@ public class FileUploadOperation {
                     }
                     uploadChunkSize = chunkSize;
                 }
-                maxRequestsCount = Math.max(1, (slowNetwork ? maxUploadingSlowNetworkKBytes : maxUploadingKBytes) / uploadChunkSize);
-                // TDLib uploads premium files over 8 sessions.
-                uploadConnectionsCount = AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() ? ConnectionsManager.UploadConnectionsCountPremium : 4;
+                boolean wideUpload = !slowNetwork && isBigFile && com.ayragram.AyraSpeed.fastNetwork();
+                int windowKB = com.ayragram.AyraRules.uploadWindowKB(wideUpload,
+                        slowNetwork ? maxUploadingSlowNetworkKBytes : maxUploadingKBytes);
+                maxRequestsCount = Math.max(1, windowKB / uploadChunkSize);
+                int normalConnections = AccountInstance.getInstance(currentAccount).getUserConfig().isPremium()
+                        ? ConnectionsManager.UploadConnectionsCountPremium : 4;
+                uploadConnectionsCount = com.ayragram.AyraRules.connections(wideUpload, normalConnections,
+                        ConnectionsManager.UploadConnectionsCountPremium);
 
                 if (isEncrypted) {
                     freeRequestIvs = new ArrayList<>(maxRequestsCount);

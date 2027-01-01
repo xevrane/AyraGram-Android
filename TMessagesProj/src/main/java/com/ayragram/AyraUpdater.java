@@ -45,7 +45,7 @@ public final class AyraUpdater {
 
     /** GitHub answers 60 questions an hour for each internet address, which people may share. */
     private static final long CHECK_EVERY = 10 * 60_000L, REMIND_EVERY = 24 * 3600_000L;
-    private static final Pattern NAME = Pattern.compile("AyraGram-(\\d+(?:\\.\\d+)*)-(\\d{1,9})-(\\w+)\\.apk");
+    static final Pattern NAME = Pattern.compile("AyraGram-(\\d+(?:\\.\\d+)*)-(\\d{1,9})-(\\w+)\\.apk");
 
     private static boolean loaded, checking, downloading, waitsForPermission;
     private static float progress;
@@ -77,7 +77,7 @@ public final class AyraUpdater {
     }
 
     /** The build adds one more digit to APP_VERSION_CODE. */
-    private static int installed() {
+    static int installed() {
         return SharedConfig.buildVersion() / 10;
     }
 
@@ -146,6 +146,7 @@ public final class AyraUpdater {
     /** force: the user asked for it, so they always get an answer. */
     public static void check(Activity activity, boolean force, Browser.Progress wait) {
         load();
+        AyraUpdateJob.schedule(activity);
         // look again while the app stays open
         AndroidUtilities.cancelRunOnUIThread(again);
         AndroidUtilities.runOnUIThread(again, CHECK_EVERY + 1000);
@@ -219,7 +220,7 @@ public final class AyraUpdater {
         if (code != before) changed(NotificationCenter.appUpdateAvailable);
     }
 
-    private static String shortName(String abi) {
+    static String shortName(String abi) {
         return "arm64-v8a".equals(abi) ? "arm64" : "armeabi-v7a".equals(abi) ? "arm32" : abi;
     }
 

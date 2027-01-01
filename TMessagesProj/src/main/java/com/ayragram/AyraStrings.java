@@ -120,6 +120,9 @@ public final class AyraStrings {
         if (value == null || !(key != null && NAMED_KEYS.contains(key) || NAMED_IDS.contains(stringRes))) {
             return value;
         }
+        if (stringRes == R.string.ContactsPermissionAlert || "ContactsPermissionAlert".equals(key)) {
+            return value.replace("**Telegram**", "**AyraGram**"); // the servers are Telegram's
+        }
         return value.replace("Telegram", "AyraGram");
     }
 }

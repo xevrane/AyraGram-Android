@@ -4078,6 +4078,35 @@ public class ChatActivityEnterView extends FrameLayout implements
         emojiButton.setPadding(padding, padding, padding, padding);
         ThemeBind.colorFilter(emojiButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.SRC_IN);
         emojiButton.setBackground(Theme.createInsetRoundRectDrawable(getThemedColor(Theme.key_listSelector), dp(19), dp(1), dp(3)));
+        emojiButton.setOnLongClickListener(v -> {
+            if (!quickMediaAllowed() || !allowStickers || !stickersEnabled) return false;
+            java.util.ArrayList<TLRPC.Document> recent = MediaDataController.getInstance(currentAccount)
+                    .getRecentStickers(MediaDataController.TYPE_IMAGE);
+            if (recent.isEmpty()) {
+                v.performClick();
+                return true;
+            }
+            android.widget.GridLayout grid = new android.widget.GridLayout(getContext());
+            int size = Math.min(AndroidUtilities.dp(75), (getWidth() - AndroidUtilities.dp(48)) / 4);
+            if (size <= 0) return false;
+            grid.setColumnCount(4);
+            android.app.AlertDialog picker = new android.app.AlertDialog.Builder(getContext())
+                    .setTitle("Recent stickers").setView(grid).create();
+            for (int i = 0; i < Math.min(16, recent.size()); i++) {
+                TLRPC.Document sticker = recent.get(i);
+                BackupImageView icon = new BackupImageView(getContext());
+                icon.setContentDescription("Recent sticker " + (i + 1));
+                icon.setImage(org.telegram.messenger.ImageLocation.getForDocument(sticker), "64_64", null, null, "webp", sticker.size, 1, sticker);
+                icon.setOnClickListener(item -> {
+                    picker.dismiss();
+                    if (quickMediaAllowed() && allowStickers && stickersEnabled)
+                        onStickerSelected(sticker, null, "recent", null, false, true, 0, 0);
+                });
+                grid.addView(icon, size, size);
+            }
+            parentFragment.showDialog(picker);
+            return true;
+        });
         emojiButton.setOnClickListener(v -> {
             if (dictTrashShown()) { // [DICT-VOICE] the bin: the dictated text goes
                 dictTrashTap();
@@ -4236,6 +4265,15 @@ public class ChatActivityEnterView extends FrameLayout implements
             attachButton.setImageResource(R.drawable.msg_input_attach2);
             ThemeBind.selectorBackground(attachButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
             messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));
+            attachButton.setOnLongClickListener(v -> {
+                if (!quickMediaAllowed() || attachLayoutPaddingAlpha == 0f || !quickPhotoAllowed()) return false;
+                android.content.Intent pick = new android.content.Intent(android.os.Build.VERSION.SDK_INT >= 33
+                        ? "android.provider.action.PICK_IMAGES" : android.content.Intent.ACTION_GET_CONTENT);
+                pick.setType("image/*");
+                try { parentFragment.startActivityForResult(pick, 7424); }
+                catch (android.content.ActivityNotFoundException e) { delegate.didPressAttachButton(); }
+                return true;
+            });
             attachButton.setOnClickListener(v -> {
                 if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress() || attachLayoutPaddingAlpha == 0f) {
                     return;
@@ -7890,6 +7928,30 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private ArrayList<TextWatcher> messageEditTextWatchers;
     private boolean messageEditTextEnabled = true;
+
+    private boolean quickMediaAllowed() {
+        return com.ayragram.AyraConfig.quickMedia.get() && parentFragment != null && isAttachedToWindow()
+            && parentFragment.getChatMode() == ChatActivity.MODE_DEFAULT && parentFragment.canSendMessage()
+            && parentFragment.getDialogId() == dialog_id && editingMessageObject == null && !isLiveComment;
+    }
+
+    private boolean quickPhotoAllowed() {
+        TLRPC.Chat chat = parentFragment.getCurrentChat();
+        return (chat == null || ChatObject.canSendPhoto(chat)) && slowModeTimer <= 0
+            && MessagesController.getInstance(currentAccount).getSendPaidMessagesStars(dialog_id) <= 0;
+    }
+
+    public void ayraPhoto(Uri uri) {
+        if (uri == null || !quickMediaAllowed() || !quickPhotoAllowed() || !"content".equals(uri.getScheme())) return;
+        try {
+            String mime = getContext().getContentResolver().getType(uri);
+            if (mime != null && mime.startsWith("image/") && messageEditText instanceof ChatActivityEditTextCaption) {
+                ((ChatActivityEditTextCaption) messageEditText).editPhoto(uri, mime);
+            }
+        } catch (RuntimeException e) {
+            FileLog.e(e);
+        }
+    }
 
     private class ChatActivityEditTextCaption extends EditTextCaption {
         public ChatActivityEditTextCaption(Context context, Theme.ResourcesProvider resourcesProvider) {

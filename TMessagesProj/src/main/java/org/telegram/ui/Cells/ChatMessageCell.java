@@ -21678,6 +21678,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public void drawTime(Canvas canvas, float alpha, boolean fromParent) {
+        int stickerMode = currentMessageObject != null && (currentMessageObject.isSticker() || currentMessageObject.isAnimatedSticker())
+                ? com.ayragram.AyraConfig.stickerTime.get() : 0;
+        if (stickerMode == 2) return;
         if (!drawFromPinchToZoom && delegate != null && delegate.getPinchToZoomHelper() != null && delegate.getPinchToZoomHelper().isInOverlayModeFor(this) && shouldDrawTimeOnMedia()) {
             return;
         }
@@ -21723,6 +21726,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 } else {
                     timeX = this.timeX + transitionParams.deltaRight;
                     timeWidth = this.timeWidth;
+                }
+                if (stickerMode == 1) {
+                    float side = currentMessageObject.isOutOwner() ? photoImage.getImageX() - timeWidth - dp(40) : photoImage.getImageX2() + dp(8);
+                    if (side > dp(6) && side + timeWidth + dp(12) < layoutWidth) timeX = side;
                 }
                 drawTimeInternal(canvas, currentAlpha, fromParent, timeX, timeLayout, timeWidth, drawSelectionBackground);
             }
@@ -24456,7 +24463,35 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         );
     }
 
+    private android.graphics.Path ayraShape;
     protected boolean drawPhotoImage(Canvas canvas) {
+        if (currentMessageObject != null && currentMessageObject.isRoundVideo()) {
+            int shape = com.ayragram.AyraConfig.roundShape.get();
+            if (shape >= 1 && shape <= 3) {
+                if (ayraShape == null) ayraShape = new android.graphics.Path();
+                float x = photoImage.getImageX(), y = photoImage.getImageY();
+                float w = photoImage.getImageWidth(), h = photoImage.getImageHeight();
+                ayraShape.rewind();
+                if (shape == 1) {
+                    ayraShape.moveTo(x+w*.5f,y+h*.91f);
+                    ayraShape.cubicTo(x-w*.42f,y+h*.21f,x+w*.27f,y-h*.09f,x+w*.5f,y+h*.25f);
+                    ayraShape.cubicTo(x+w*.73f,y-h*.09f,x+w*1.42f,y+h*.21f,x+w*.5f,y+h*.91f);
+                } else if (shape == 2) {
+                    for (int i=0; i<6; i++) {
+                        double angle = i * Math.PI / 3;
+                        float px = x + w * (.5f + .5f * (float)Math.cos(angle));
+                        float py = y + h * (.5f + .5f * (float)Math.sin(angle));
+                        if (i==0) ayraShape.moveTo(px,py); else ayraShape.lineTo(px,py);
+                    }
+                } else {
+                    ayraShape.addRoundRect(x+w*.10f,y+h*.10f,x+w*.90f,y+h*.90f,w*.2f,h*.2f,android.graphics.Path.Direction.CW);
+                }
+                ayraShape.close();
+                int save = canvas.save();
+                canvas.clipPath(ayraShape);
+                try { return photoImage.draw(canvas); } finally { canvas.restoreToCount(save); }
+            }
+        }
         if (currentMessageObject != null && currentMessageObject.isLivePhoto()) {
             final AnimatedFileDrawable animation = photoImage.getAnimation();
             if (animation != null && animation.getDurationMs() > 0) {

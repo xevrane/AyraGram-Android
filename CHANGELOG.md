@@ -2,6 +2,26 @@
 
 The number in brackets is the build. It goes up with every release.
 
+## 13.4.6 (7426) - January 2027
+
+- Links to AyraGram Preferences pages and the update notification open the right page.
+- Shorter descriptions that fit, and the contacts question names Telegram's servers, not AyraGram's.
+
+## 13.4.6 (7425) - January 2027
+
+- Fast transfers uses up to eight network connections and a 16 MiB local window for large transfers on supported devices. Mobile data is opt-in.
+- The native download scheduler and Android transfer queues now use the same window for eligible requests. Existing account settings and Telegram wait responses still apply.
+
+## 13.4.6 (7424) - January 2027
+
+- Hold the paperclip to choose a photo or the emoji button for recent stickers.
+- Hold and drag to select chats and topics. Quote a transcript in a reply.
+- Review the number of your own messages before requesting deletion in a group or topic.
+- Change video message previews, sticker times, greetings and channel text width in Chats.
+- Copy a link to each AyraGram Preferences page.
+- Use a larger transfer window on capable Wi-Fi devices. Telegram account limits still apply.
+- Check for updates in the background and notify once per new build when allowed by Android.
+
 ## 13.4.6 (7423) – December 2026
 
 ### New

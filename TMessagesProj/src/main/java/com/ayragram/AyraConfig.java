@@ -16,6 +16,15 @@ public final class AyraConfig {
     private static final ArrayList<Num> nums = new ArrayList<>();
     private static volatile SharedPreferences prefs;
 
+    public static final Flag hideGreeting = flag("hideGreeting", false);
+    public static final Flag widePosts = flag("widePosts", false);
+    public static final Flag fastTransfers = flag("fastTransfers", true);
+    public static final Flag fastMobile = flag("fastMobile", false);
+    public static final Flag quickMedia = flag("quickMedia", true);
+    public static final Flag dragSelection = flag("dragSelection", true);
+    public static final Num roundShape = num("roundShape", 0);
+    public static final Num stickerTime = num("stickerTime", 0);
+
     // Features
     public static final Flag quickJump = flag("quickJump", true);
     public static final Flag catchUp = flag("catchUp", true);

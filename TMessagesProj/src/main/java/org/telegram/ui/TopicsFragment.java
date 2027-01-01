@@ -1028,7 +1028,18 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                     return false;
                 }
             }
+            boolean fresh = selectedTopics.isEmpty();
             toggleSelection(view);
+            if (fresh && !selectedTopics.isEmpty()) {
+                com.ayragram.AyraDrag.start(recyclerListView, position, new com.ayragram.AyraDrag.Row() {
+                    public long id(View row) {
+                        if (!(row instanceof TopicDialogCell)) return 0;
+                        TopicDialogCell cell = (TopicDialogCell) row;
+                        return cell.forumTopic == null ? 0 : cell.forumTopic.id;
+                    }
+                    public void toggle(View row) { toggleSelection(row); }
+                });
+            }
             try {
                 view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             } catch (Exception ignored) {}

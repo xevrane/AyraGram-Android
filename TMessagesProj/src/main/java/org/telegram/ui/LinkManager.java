@@ -338,6 +338,12 @@ public class LinkManager {
         final String fourth = segments.size() > 3 ? segments.get(3) : null;
         final String fifth  = segments.size() > 4 ? segments.get(4) : null;
 
+        if ("ayragram".equalsIgnoreCase(first)) { // tg://settings/ayragram/0-7
+            final boolean known = second != null && second.matches("[0-7]");
+            presentFragment(new com.ayragram.AyraSettingsActivity(known ? second.charAt(0) - '0' : com.ayragram.AyraSettingsActivity.MAIN));
+            return true;
+        }
+
         // legacy paths:
         if ("theme".equalsIgnoreCase(first) || "themes".equalsIgnoreCase(first)) { // open_settings = 2;
             presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
